@@ -22,8 +22,24 @@ A web-based locker management system built using ASP.NET Core and SQL.
 3. Update connection string in `appsettings.json`
 4. Run the application
 
-## 📷 Screenshots
-(Add your system screenshots here)
+## 📸 Screenshots
+
+### System Overview
+![Overview](ALS_1.png)
+
+### Locker Management
+![Locker](ALS_2.png)
+
+### Admin Dashboard
+![Admin](ALS_3.png)
+
+### Payments
+![Payments](ALS_4.png)
+
+### Additional Views
+![View 5](ALS_5.png)
+![View 6](ALS_6.png)
+![View 7](ALS_7.png)
 
 ## 👨‍💻 Author
 Kemoneilwe Motlhabedi
