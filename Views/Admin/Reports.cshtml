@@ -1,0 +1,657 @@
+﻿@{
+    ViewData["Title"] = "Reports";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
+    <div>
+        <h1 class="h2 text-primary-custom mb-1">Reports Dashboard</h1>
+        <p class="text-muted mb-0">Comprehensive analytics and insights for locker management</p>
+    </div>
+    <div class="btn-toolbar">
+        <button class="btn btn-outline-primary" id="refreshAllReportsBtn">
+            <i class="bi bi-arrow-clockwise me-2"></i> Refresh All
+        </button>
+    </div>
+</div>
+
+<!-- Report Summary Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-primary-custom text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">Total Lockers</h6>
+                        <h3 class="card-text fw-bold mb-0" id="totalLockersSummary">0</h3>
+                        <small class="text-white-50">System Capacity</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-box-seam display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-success text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">Utilization Rate</h6>
+                        <h3 class="card-text fw-bold mb-0" id="utilizationRateSummary">0%</h3>
+                        <small class="text-white-50">Currently in use</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-pie-chart display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-warning text-dark border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-dark mb-1">Waiting List</h6>
+                        <h3 class="card-text fw-bold mb-0" id="waitingListSummary">0</h3>
+                        <small class="text-dark">Pending requests</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-list-check display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-secondary-custom text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">Pending Payments</h6>
+                        <h3 class="card-text fw-bold mb-0" id="pendingPaymentsSummary">0</h3>
+                        <small class="text-white-50">Awaiting confirmation</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-clock display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reports Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-transparent border-bottom-0 pb-0">
+                <h5 class="card-title text-primary-custom mb-0">
+                    <i class="bi bi-bar-chart me-2"></i>Detailed Reports
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="accordion" id="reportsAccordion">
+
+                    <!-- Utilization Report -->
+                    <div class="card border-0 mb-3">
+                        <div class="card-header bg-light border-0 p-0" id="headingUtilization">
+                            <h2 class="mb-0">
+                                <button class="btn btn-light text-left w-100 py-3 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#collapseUtilization" aria-expanded="true" aria-controls="collapseUtilization">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary-custom rounded-circle p-2 me-3">
+                                            <i class="bi bi-pie-chart text-white"></i>
+                                        </div>
+                                        <div class="text-start">
+                                            <h6 class="mb-1 text-primary-custom">Utilization Report</h6>
+                                            <small class="text-muted">Locker usage statistics and capacity analysis</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <button class="btn btn-sm btn-outline-primary me-2 refresh-report" data-report-type="Utilization">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                        <i class="bi bi-chevron-down transition-rotate"></i>
+                                    </div>
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="collapseUtilization" class="collapse show" aria-labelledby="headingUtilization" data-bs-parent="#reportsAccordion">
+                            <div class="card-body pt-3">
+                                <div id="utilizationReportBody">
+                                    <div class="text-center text-muted py-4">
+                                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                        Loading utilization report...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grade Distribution -->
+                    <div class="card border-0 mb-3">
+                        <div class="card-header bg-light border-0 p-0" id="headingGrade">
+                            <h2 class="mb-0">
+                                <button class="btn btn-light text-left w-100 py-3 d-flex justify-content-between align-items-center collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseGrade" aria-expanded="false" aria-controls="collapseGrade">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-success rounded-circle p-2 me-3">
+                                            <i class="bi bi-mortarboard text-white"></i>
+                                        </div>
+                                        <div class="text-start">
+                                            <h6 class="mb-1 text-primary-custom">Grade Distribution</h6>
+                                            <small class="text-muted">Locker allocation across different grades</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <button class="btn btn-sm btn-outline-primary me-2 refresh-report" data-report-type="GradeDistribution">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                        <i class="bi bi-chevron-down transition-rotate"></i>
+                                    </div>
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="collapseGrade" class="collapse" aria-labelledby="headingGrade" data-bs-parent="#reportsAccordion">
+                            <div class="card-body pt-3">
+                                <div id="gradeDistributionReportBody">
+                                    <div class="text-center text-muted py-4">
+                                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                        Loading grade distribution report...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Waiting List Analysis -->
+                    <div class="card border-0 mb-3">
+                        <div class="card-header bg-light border-0 p-0" id="headingWaiting">
+                            <h2 class="mb-0">
+                                <button class="btn btn-light text-left w-100 py-3 d-flex justify-content-between align-items-center collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseWaiting" aria-expanded="false" aria-controls="collapseWaiting">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-warning rounded-circle p-2 me-3">
+                                            <i class="bi bi-list-columns text-dark"></i>
+                                        </div>
+                                        <div class="text-start">
+                                            <h6 class="mb-1 text-primary-custom">Waiting List Analysis</h6>
+                                            <small class="text-muted">Pending requests and trend analysis</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <button class="btn btn-sm btn-outline-primary me-2 refresh-report" data-report-type="WaitingListAnalysis">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                        <i class="bi bi-chevron-down transition-rotate"></i>
+                                    </div>
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="collapseWaiting" class="collapse" aria-labelledby="headingWaiting" data-bs-parent="#reportsAccordion">
+                            <div class="card-body pt-3">
+                                <div id="waitingListReportBody">
+                                    <div class="text-center text-muted py-4">
+                                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                        Loading waiting list analysis...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Tracking -->
+                    <div class="card border-0">
+                        <div class="card-header bg-light border-0 p-0" id="headingPayment">
+                            <h2 class="mb-0">
+                                <button class="btn btn-light text-left w-100 py-3 d-flex justify-content-between align-items-center collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePayment" aria-expanded="false" aria-controls="collapsePayment">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-secondary-custom rounded-circle p-2 me-3">
+                                            <i class="bi bi-currency-dollar text-white"></i>
+                                        </div>
+                                        <div class="text-start">
+                                            <h6 class="mb-1 text-primary-custom">Payment Tracking</h6>
+                                            <small class="text-muted">Payment status and revenue tracking</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <button class="btn btn-sm btn-outline-primary me-2 refresh-report" data-report-type="PaymentTracking">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                        <i class="bi bi-chevron-down transition-rotate"></i>
+                                    </div>
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="collapsePayment" class="collapse" aria-labelledby="headingPayment" data-bs-parent="#reportsAccordion">
+                            <div class="card-body pt-3">
+                                <div id="paymentTrackingReportBody">
+                                    <div class="text-center text-muted py-4">
+                                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                        Loading payment tracking report...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Load reports immediately when the page loads
+        $(document).ready(function () {
+            console.log('Reports page loaded, loading all reports...');
+            loadAllReports();
+            setupReportEventListeners();
+
+            // Add rotation for chevron icons
+            $('.collapse').on('show.bs.collapse', function () {
+                $(this).prev().find('.bi-chevron-down').addClass('rotate-180');
+            }).on('hide.bs.collapse', function () {
+                $(this).prev().find('.bi-chevron-down').removeClass('rotate-180');
+            });
+        });
+
+        function loadAllReports() {
+            loadUtilizationReport();
+            loadGradeDistributionReport();
+            loadWaitingListReport();
+            loadPaymentTrackingReport();
+        }
+
+        function setupReportEventListeners() {
+            // Event handler for individual refresh buttons
+            $(document).on('click', '.refresh-report', function (e) {
+                e.stopPropagation();
+                const reportType = $(this).data('report-type');
+                switch (reportType) {
+                    case 'Utilization':
+                        loadUtilizationReport();
+                        break;
+                    case 'GradeDistribution':
+                        loadGradeDistributionReport();
+                        break;
+                    case 'WaitingListAnalysis':
+                        loadWaitingListReport();
+                        break;
+                    case 'PaymentTracking':
+                        loadPaymentTrackingReport();
+                        break;
+                }
+            });
+
+            $('#refreshAllReportsBtn').on('click', loadAllReports);
+        }
+
+        function updateSummaryCards(stats) {
+            if (stats) {
+                $('#totalLockersSummary').text(stats.totalLockers || 0);
+                $('#utilizationRateSummary').text(((stats.utilizationRate || 0) * 100).toFixed(1) + '%');
+                $('#waitingListSummary').text(stats.waitingListCount || 0);
+                $('#pendingPaymentsSummary').text(stats.pendingConfirmations || 0);
+            }
+        }
+
+        function loadUtilizationReport() {
+            const body = $('#utilizationReportBody');
+            body.html('<div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm me-2" role="status"></div>Loading utilization report...</div>');
+
+            $.ajax({
+                url: '/Admin/GetLockerUtilizationReport',
+                type: 'GET',
+                success: function (response) {
+                    console.log('Utilization report response:', response);
+                    if (response.success) {
+                        const report = response.report;
+                        const utilizationRate = report.utilizationRate || 0;
+                        const utilizationPercent = (utilizationRate * 100).toFixed(2);
+
+                        const html = `
+                            <div class="row align-items-center">
+                                <div class="col-md-6">
+                                    <div class="card bg-light border-0">
+                                        <div class="card-body">
+                                            <h6 class="card-title text-primary-custom mb-3">Locker Statistics</h6>
+                                            <div class="row text-center">
+                                                <div class="col-6 mb-3">
+                                                    <div class="border-end">
+                                                        <h4 class="text-primary-custom fw-bold">${report.total || 0}</h4>
+                                                        <small class="text-muted">Total Lockers</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 mb-3">
+                                                    <h4 class="text-success fw-bold">${report.assigned || 0}</h4>
+                                                    <small class="text-muted">Assigned</small>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="border-end">
+                                                        <h4 class="text-primary-custom fw-bold">${report.available || 0}</h4>
+                                                        <small class="text-muted">Available</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <h4 class="text-secondary-custom fw-bold">${report.maintenance || 0}</h4>
+                                                    <small class="text-muted">Maintenance</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card bg-light border-0">
+                                        <div class="card-body">
+                                            <h6 class="card-title text-primary-custom mb-3">Utilization Rate</h6>
+                                            <div class="text-center">
+                                                <h2 class="display-4 text-primary-custom fw-bold">${utilizationPercent}%</h2>
+                                                <div class="progress mt-3" style="height: 20px;">
+                                                    <div class="progress-bar bg-primary-custom" role="progressbar" style="width: ${utilizationPercent}%"
+                                                         aria-valuenow="${utilizationPercent}" aria-valuemin="0" aria-valuemax="100">
+                                                        ${utilizationPercent}%
+                                                    </div>
+                                                </div>
+                                                <small class="text-muted mt-2 d-block">${report.assigned || 0} of ${report.total || 0} lockers in use</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        body.html(html);
+                        updateSummaryCards(report);
+                    } else {
+                        body.html('<div class="alert alert-danger">Error loading utilization report.</div>');
+                    }
+                },
+                error: function (xhr) {
+                    body.html('<div class="alert alert-danger">An error occurred while fetching the utilization report.</div>');
+                    handleApiError(xhr);
+                }
+            });
+        }
+
+        function loadGradeDistributionReport() {
+            const body = $('#gradeDistributionReportBody');
+            body.html('<div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm me-2" role="status"></div>Loading grade distribution report...</div>');
+
+            $.ajax({
+                url: '/Admin/GetGradeDistributionReport',
+                type: 'GET',
+                success: function (response) {
+                    console.log('Grade distribution report response:', response);
+                    if (response.success) {
+                        const report = response.report;
+
+                        if (!report || report.length === 0) {
+                            body.html('<div class="alert alert-info text-center py-4"><i class="bi bi-info-circle me-2"></i>No grade distribution data available.</div>');
+                            return;
+                        }
+
+                        let html = `
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Grade</th>
+                                            <th>Student Count</th>
+                                            <th>Percentage</th>
+                                            <th>Distribution</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>`;
+
+                        const totalStudents = report.reduce((sum, item) => sum + (item.count || 0), 0);
+
+                        report.forEach(item => {
+                            const percentage = totalStudents > 0 ? ((item.count / totalStudents) * 100).toFixed(1) : 0;
+                            html += `
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-primary fs-6">${item.grade || 'N/A'}</span>
+                                    </td>
+                                    <td class="fw-bold">${item.count || 0}</td>
+                                    <td class="text-muted">${percentage}%</td>
+                                    <td style="width: 30%">
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-primary" role="progressbar"
+                                                 style="width: ${percentage}%"
+                                                 aria-valuenow="${percentage}"
+                                                 aria-valuemin="0"
+                                                 aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>`;
+                        });
+
+                        html += `</tbody>
+                                </table>
+                            </div>
+                            <div class="mt-3 text-center text-muted">
+                                <small>Total Students: ${totalStudents} across ${report.length} grades</small>
+                            </div>`;
+                        body.html(html);
+                    } else {
+                        body.html('<div class="alert alert-danger">Failed to load report: ' + (response.message || 'Unknown error') + '</div>');
+                    }
+                },
+                error: function (xhr) {
+                    console.error('Error loading grade distribution report:', xhr);
+                    body.html('<div class="alert alert-danger">Error loading grade distribution report</div>');
+                    handleApiError(xhr);
+                }
+            });
+        }
+
+        function loadWaitingListReport() {
+            const body = $('#waitingListReportBody');
+            body.html('<div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm me-2" role="status"></div>Loading waiting list analysis...</div>');
+
+            $.ajax({
+                url: '/Admin/GetWaitingListAnalysisReport',
+                type: 'GET',
+                success: function (response) {
+                    console.log('Waiting list report response:', response);
+                    if (response.success) {
+                        const report = response.report;
+
+                        if (!report || report.length === 0) {
+                            body.html('<div class="alert alert-info text-center py-4"><i class="bi bi-info-circle me-2"></i>No waiting list data available.</div>');
+                            return;
+                        }
+
+                        let html = `
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Waiting List Entries</th>
+                                            <th>Trend</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>`;
+
+                        report.forEach((item, index) => {
+                            const date = item.date ? new Date(item.date).toLocaleDateString('en-ZA', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric'
+                            }) : 'Unknown Date';
+                            const prevCount = index > 0 ? report[index - 1].count : item.count;
+                            const trend = item.count > prevCount ? 'up' : item.count < prevCount ? 'down' : 'same';
+                            const trendIcon = trend === 'up' ? 'bi-arrow-up text-danger' :
+                                            trend === 'down' ? 'bi-arrow-down text-success' : 'bi-dash text-muted';
+
+                            html += `
+                                <tr>
+                                    <td class="fw-bold">${date}</td>
+                                    <td>
+                                        <span class="badge bg-warning text-dark fs-6">${item.count || 0}</span>
+                                    </td>
+                                    <td>
+                                        <i class="bi ${trendIcon}"></i>
+                                    </td>
+                                </tr>`;
+                        });
+
+                        html += `</tbody>
+                                </table>
+                            </div>`;
+                        body.html(html);
+                    } else {
+                        body.html('<div class="alert alert-danger">Failed to load report: ' + (response.message || 'Unknown error') + '</div>');
+                    }
+                },
+                error: function (xhr) {
+                    console.error('Error loading waiting list report:', xhr);
+                    body.html('<div class="alert alert-danger">Error loading waiting list report</div>');
+                    handleApiError(xhr);
+                }
+            });
+        }
+
+        function loadPaymentTrackingReport() {
+            const body = $('#paymentTrackingReportBody');
+            body.html('<div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm me-2" role="status"></div>Loading payment tracking report...</div>');
+
+            $.ajax({
+                url: '/Admin/GetPaymentTrackingReport',
+                type: 'GET',
+                success: function (response) {
+                    console.log('Payment tracking report response:', response);
+                    if (response.success) {
+                        const report = response.report;
+
+                        if (!report || report.length === 0) {
+                            body.html('<div class="alert alert-info text-center py-4"><i class="bi bi-info-circle me-2"></i>No payment tracking data available.</div>');
+                            return;
+                        }
+
+                        let html = `
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Status</th>
+                                            <th>Count</th>
+                                            <th>Total Amount</th>
+                                            <th>Average</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>`;
+
+                        let totalRevenue = 0;
+                        let totalTransactions = 0;
+
+                        report.forEach(item => {
+                            const statusClass = item.status === 'confirmed' ? 'bg-success' :
+                                (item.status === 'pending' ? 'bg-warning' : 'bg-secondary');
+                            const totalAmount = item.totalAmount ? item.totalAmount.toFixed(2) : '0.00';
+                            const average = item.count > 0 ? (item.totalAmount / item.count).toFixed(2) : '0.00';
+
+                            totalRevenue += item.totalAmount || 0;
+                            totalTransactions += item.count || 0;
+
+                            html += `
+                                <tr>
+                                    <td>
+                                        <span class="badge ${statusClass} fs-6">${(item.status || 'Unknown').toUpperCase()}</span>
+                                    </td>
+                                    <td class="fw-bold">${item.count || 0}</td>
+                                    <td class="text-success fw-bold">R ${totalAmount}</td>
+                                    <td class="text-muted">R ${average}</td>
+                                </tr>`;
+                        });
+
+                        html += `</tbody>
+                                </table>
+                            </div>
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <div class="card bg-light border-0">
+                                        <div class="card-body text-center">
+                                            <h6 class="text-muted mb-2">Total Revenue</h6>
+                                            <h3 class="text-success fw-bold">R ${totalRevenue.toFixed(2)}</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card bg-light border-0">
+                                        <div class="card-body text-center">
+                                            <h6 class="text-muted mb-2">Total Transactions</h6>
+                                            <h3 class="text-primary-custom fw-bold">${totalTransactions}</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>`;
+                        body.html(html);
+                    } else {
+                        body.html('<div class="alert alert-danger">Failed to load report: ' + (response.message || 'Unknown error') + '</div>');
+                    }
+                },
+                error: function (xhr) {
+                    console.error('Error loading payment tracking report:', xhr);
+                    body.html('<div class="alert alert-danger">Error loading payment tracking report</div>');
+                    handleApiError(xhr);
+                }
+            });
+        }
+
+        // Helper functions from admin.js
+        function handleApiError(xhr) {
+            let message = 'An error occurred';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                message = xhr.responseJSON.message;
+            } else if (xhr.status === 0) {
+                message = 'Network error. Please check your connection.';
+            } else if (xhr.status === 401) {
+                message = 'Session expired. Please login again.';
+                setTimeout(() => window.location.href = '/Home/Login', 2000);
+            } else if (xhr.status === 403) {
+                message = 'Access denied.';
+            } else if (xhr.status === 500) {
+                message = 'Server error. Please try again later.';
+            }
+
+            showToast(message, 'error');
+            console.error('API Error:', xhr);
+        }
+
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return unsafe.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+
+    <style>
+        .transition-rotate {
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .rotate-180 {
+            transform: rotate(180deg);
+        }
+
+        .card-header .btn-light:hover {
+            background-color: #e9ecef !important;
+        }
+
+        .progress {
+            border-radius: 10px;
+        }
+
+        .progress-bar {
+            border-radius: 10px;
+        }
+    </style>
+}

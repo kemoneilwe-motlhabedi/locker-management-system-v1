@@ -1,0 +1,515 @@
+﻿@{
+    ViewData["Title"] = "My Students";
+    Layout = "_ParentLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
+    <div>
+        <h1 class="h2 text-primary-custom mb-1">My Students</h1>
+        <p class="text-muted mb-0">Manage your linked students and locker assignments</p>
+    </div>
+    <div class="btn-toolbar">
+        <button class="btn btn-school me-2" data-bs-toggle="modal" data-bs-target="#linkStudentModal">
+            <i class="bi bi-plus-circle me-2"></i>Link New Student
+        </button>
+        <button class="btn btn-outline-primary" id="refreshStudentsBtn">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Student Overview -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-primary-custom text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">Total Students</h6>
+                        <h3 class="card-text fw-bold mb-0" id="totalStudentsCount">0</h3>
+                        <small class="text-white-50">Linked students</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-people display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-success text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">With Lockers</h6>
+                        <h3 class="card-text fw-bold mb-0" id="studentsWithLockersCount">0</h3>
+                        <small class="text-white-50">Assigned lockers</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-check-circle display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-warning text-dark border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-dark mb-1">Pending Applications</h6>
+                        <h3 class="card-text fw-bold mb-0" id="pendingApplicationsCount">0</h3>
+                        <small class="text-dark">Awaiting processing</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-clock display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-secondary text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">No Locker</h6>
+                        <h3 class="card-text fw-bold mb-0" id="studentsWithoutLockersCount">0</h3>
+                        <small class="text-white-50">Need assignment</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-dash-circle display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student Management -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-transparent border-bottom-0 pb-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="card-title text-primary-custom mb-0">
+                        <i class="bi bi-people me-2"></i>Student Directory
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-primary-custom me-3" id="tableCountBadge">0 students</span>
+                        <div class="input-group input-group-sm" style="width: 250px;">
+                            <input type="text" class="form-control" placeholder="Search students..." id="searchStudents">
+                            <button class="btn btn-outline-secondary" type="button">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="studentsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student Details</th>
+                                <th>Grade</th>
+                                <th>Locker Information</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-5">
+                                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                    Loading student information...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student Details Modal -->
+<div class="modal fade" id="studentDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-primary-custom text-white border-0">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 me-3">
+                        <i class="bi bi-person-badge text-white"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0">Student Details</h5>
+                        <small class="text-white-50">Complete student information</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body">
+                                <h6 class="text-primary-custom mb-3">
+                                    <i class="bi bi-person me-2"></i>Basic Information
+                                </h6>
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small mb-1">Student Number</label>
+                                    <p class="fw-bold mb-0" id="detailStudentNo">-</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small mb-1">Full Name</label>
+                                    <p class="fw-bold mb-0" id="detailStudentName">-</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small mb-1">Grade</label>
+                                    <p class="mb-0" id="detailStudentGrade">-</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body">
+                                <h6 class="text-primary-custom mb-3">
+                                    <i class="bi bi-box-seam me-2"></i>Locker Information
+                                </h6>
+                                <div id="lockerDetails">
+                                    <p class="text-muted mb-0">No locker information available</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <h6 class="text-primary-custom mb-3">
+                                <i class="bi bi-clock-history me-2"></i>Application History
+                            </h6>
+                            <div id="applicationHistory">
+                                <p class="text-muted mb-0">No application history available</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadStudentsData();
+            setupStudentsEventListeners();
+        });
+
+        function setupStudentsEventListeners() {
+            $('#refreshStudentsBtn').on('click', function() {
+                loadStudentsData();
+                showToast('Students list refreshed', 'success');
+            });
+
+            $('#searchStudents').on('keyup', function() {
+                const table = $('#studentsTable').DataTable();
+                table.search(this.value).draw();
+            });
+        }
+
+        function loadStudentsData() {
+            showLoading();
+            $.ajax({
+                url: '/Parent/GetMyStudents',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        updateStudentsTable(response.students);
+                        updateStudentStats(response.students);
+                    } else {
+                        showToast('Failed to load students', 'error');
+                    $('#studentsTable tbody').html(`
+                        <tr>
+                            <td colspan="5" class="text-center text-danger py-5">
+                                <i class="bi bi-exclamation-triangle display-4"></i>
+                                <p class="mt-3 mb-0">Error loading students</p>
+                            </td>
+                        </tr>
+                    `);
+                    }
+                },
+                error: handleApiError,
+                complete: hideLoading
+            });
+        }
+
+        function updateStudentsTable(students) {
+            const tbody = $('#studentsTable tbody');
+
+            if (!students || students.length === 0) {
+                tbody.html(`
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <div class="py-4">
+                                <i class="bi bi-people display-4 text-muted"></i>
+                                <p class="mt-3 mb-0">No students found</p>
+                                <p class="small">Link your first student to get started</p>
+                            </div>
+                        </td>
+                    </tr>
+                `);
+                $('#tableCountBadge').text('0 students');
+                return;
+            }
+
+            let html = '';
+            students.forEach(student => {
+                const lockerInfo = student.lockerID
+                    ? `<div class="d-flex align-items-center">
+                           <i class="bi bi-box-seam text-success me-2"></i>
+                           <div>
+                               <h6 class="mb-1">Locker ${student.lockerID}</h6>
+                               <small class="text-muted">${student.lockerLocation || 'Location not specified'}</small>
+                           </div>
+                       </div>`
+                    : '<div class="d-flex align-items-center"><i class="bi bi-dash-circle text-muted me-2"></i><span class="text-muted">No locker assigned</span></div>';
+
+                let status, statusClass, actions;
+
+                if (student.hasLocker) {
+                    status = 'Assigned';
+                    statusClass = 'success';
+                    actions = `
+                        <button class="btn btn-outline-primary btn-sm" onclick="viewStudentDetails('${student.studentNo}')" title="View Details">
+                            <i class="bi bi-eye me-1"></i> View
+                        </button>
+                    `;
+                } else if (student.hasPendingApplication) {
+                    status = 'Pending';
+                    statusClass = 'warning';
+                    actions = `
+                        <button class="btn btn-outline-primary btn-sm" onclick="viewStudentDetails('${student.studentNo}')" title="View Details">
+                            <i class="bi bi-eye me-1"></i> View
+                        </button>
+                    `;
+                } else {
+                    status = 'No Locker';
+                    statusClass = 'secondary';
+                    actions = `
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="viewStudentDetails('${student.studentNo}')" title="View Details">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-school" onclick="applyForStudentLocker('${student.studentNo}', '${student.name} ${student.surname}')" title="Apply for Locker">
+                                <i class="bi bi-box-seam"></i> Apply
+                            </button>
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="bi bi-person-circle text-primary-custom fs-4"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">${student.name} ${student.surname}</h6>
+                                    <small class="text-muted">${student.studentNo}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-custom fs-6">${student.gradeNo}</span>
+                        </td>
+                        <td>${lockerInfo}</td>
+                        <td>
+                            <span class="badge bg-${statusClass}">
+                                <i class="bi ${getStatusIcon(status)} me-1"></i>${status}
+                            </span>
+                        </td>
+                        <td>${actions}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.html(html);
+            initializeDataTable('#studentsTable');
+            $('#tableCountBadge').text(students.length + ' students');
+        }
+
+        function getStatusIcon(status) {
+            const iconMap = {
+                'Assigned': 'bi-check-circle',
+                'Pending': 'bi-clock',
+                'No Locker': 'bi-dash-circle'
+            };
+            return iconMap[status] || 'bi-question';
+        }
+
+        function updateStudentStats(students) {
+            const total = students.length;
+            const withLockers = students.filter(s => s.hasLocker).length;
+            const pendingApplications = students.filter(s => s.hasPendingApplication).length;
+            const withoutLockers = total - withLockers - pendingApplications;
+
+            $('#totalStudentsCount').text(total);
+            $('#studentsWithLockersCount').text(withLockers);
+            $('#pendingApplicationsCount').text(pendingApplications);
+            $('#studentsWithoutLockersCount').text(withoutLockers);
+        }
+
+        function viewStudentDetails(studentNo) {
+            // Load student details
+            $.ajax({
+                url: '/Parent/GetMyStudents',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const student = response.students.find(s => s.studentNo === studentNo);
+                        if (student) {
+                            showStudentDetails(student);
+                        }
+                    }
+                },
+                error: handleApiError
+            });
+
+            // Load application history
+            $.ajax({
+                url: '/Parent/GetMyBookings',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const studentBookings = response.bookings.filter(b => b.studentNo === studentNo);
+                        showApplicationHistory(studentBookings);
+                    }
+                },
+                error: handleApiError
+            });
+
+            $('#studentDetailsModal').modal('show');
+        }
+
+        function showStudentDetails(student) {
+            $('#detailStudentNo').text(student.studentNo);
+            $('#detailStudentName').text(`${student.name} ${student.surname}`);
+            $('#detailStudentGrade').text(student.gradeNo);
+
+            const lockerDetailsContainer = $('#lockerDetails');
+            if (student.lockerID) {
+                lockerDetailsContainer.html(`
+                    <div class="mb-2">
+                        <label class="form-label text-muted small mb-1">Locker ID</label>
+                        <p class="fw-bold mb-0">${student.lockerID}</p>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-muted small mb-1">Location</label>
+                        <p class="mb-0">${student.lockerLocation || 'Not specified'}</p>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-muted small mb-1">Size</label>
+                        <p class="mb-0">${student.lockerSize || 'Not specified'}</p>
+                    </div>
+                    <div>
+                        <label class="form-label text-muted small mb-1">Status</label>
+                        <p class="mb-0"><span class="badge bg-success">Assigned</span></p>
+                    </div>
+                `);
+            } else {
+                lockerDetailsContainer.html('<p class="text-muted mb-0">No locker assigned.</p>');
+            }
+        }
+
+        function showApplicationHistory(bookings) {
+            const historyContainer = $('#applicationHistory');
+            if (!bookings || bookings.length === 0) {
+                historyContainer.html('<p class="text-muted mb-0">No application history available.</p>');
+                return;
+            }
+
+            let html = '<div class="list-group list-group-flush">';
+            bookings.forEach(booking => {
+                const statusBadge = getStatusBadge(booking.status);
+                html += `
+                    <div class="list-group-item border-0 px-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">${formatDate(booking.bookingDate)}</small>
+                                <p class="mb-1 small">Locker application submitted</p>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            historyContainer.html(html);
+        }
+
+        function applyForStudentLocker(studentNo, studentName) {
+            switchSection('apply-locker');
+        }
+
+        function initializeDataTable(selector) {
+            if ($.fn.DataTable.isDataTable(selector)) {
+                $(selector).DataTable().destroy();
+            }
+
+            $(selector).DataTable({
+                pageLength: 10,
+                responsive: true,
+                order: [[0, 'asc']],
+                language: {
+                    search: "Search students:",
+                    lengthMenu: "Show _MENU_ students",
+                    info: "Showing _START_ to _END_ of _TOTAL_ students",
+                    emptyTable: "No students found"
+                },
+                dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>tip'
+            });
+        }
+
+        function getStatusBadge(status) {
+            let className = '';
+            let text = status;
+            switch (status.toLowerCase()) {
+                case 'confirmed':
+                case 'assigned':
+                    className = 'bg-success';
+                    break;
+                case 'provisional':
+                case 'pending':
+                    className = 'bg-warning';
+                    break;
+                case 'waiting':
+                    className = 'bg-info';
+                    break;
+                case 'no locker':
+                    className = 'bg-secondary';
+                    break;
+                default:
+                    className = 'bg-secondary';
+            }
+            return `<span class="badge ${className}">${text}</span>`;
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        function switchSection(sectionName) {
+            $('[data-section="' + sectionName + '"]').click();
+        }
+    </script>
+}

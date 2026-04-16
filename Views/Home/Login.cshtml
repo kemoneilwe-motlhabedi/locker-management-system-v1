@@ -1,0 +1,147 @@
+﻿@{
+    ViewData["Title"] = "Login - Amandla High School";
+    Layout = "_Layout";
+}
+
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0" style="border-radius: 15px; overflow: hidden;">
+                <div class="row g-0">
+                    <!-- Left Side: Visual/Branding -->
+                    <div class="col-md-5 d-none d-md-flex align-items-center justify-content-center p-5" style="background-color: var(--theme-primary);">
+                        <div class="text-center text-white">
+                            <i class="bi bi-shield-lock-fill display-1" style="color: var(--theme-secondary);"></i>
+                            <h3 class="mt-3 fw-bold">Welcome Back!</h3>
+                            <p class="text-white-50">Access your locker management portal.</p>
+                            <a href="@Url.Action("Index", "Home")" class="btn btn-outline-light mt-4">
+                                <i class="bi bi-house-door me-2"></i>Back to Home
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right Side: Login Form -->
+                    <div class="col-md-7 p-5">
+                        <h2 class="text-center mb-4 fw-bold" style="color: var(--theme-primary);">
+                            <i class="bi bi-person-circle me-2"></i>Secure Login
+                        </h2>
+                        <p class="text-center text-muted mb-5">Enter your credentials to continue.</p>
+
+                        <form id="loginForm">
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <label for="userType" class="form-label fw-bold">I am a:</label>
+                                    <select class="form-select form-select-lg" id="userType" required>
+                                        <option value="">Select User Type</option>
+                                        <option value="parent">Parent</option>
+                                        <option value="admin">Administrator</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="email" class="form-label fw-bold">Email Address</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                                    <input type="email" class="form-control border-start-0" id="email"
+                                           placeholder="Enter your email" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-5">
+                                <label for="password" class="form-label fw-bold">Password</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                                    <input type="password" class="form-control border-start-0" id="password"
+                                           placeholder="Enter your password" required>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg py-3 shadow">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <p class="text-muted">
+                                Don't have an account?
+                                <a href="@Url.Action("Register", "Home")" class="text-decoration-none fw-bold" style="color: var(--theme-primary);">Register as Parent</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Re-using the existing JavaScript logic for login and toast notifications
+        $(document).ready(function() {
+            $('#loginForm').on('submit', function(e) {
+                e.preventDefault();
+
+                const userType = $('#userType').val();
+                const email = $('#email').val();
+                const password = $('#password').val();
+
+                if (!userType || !email || !password) {
+                    showToast('Please fill in all fields', 'danger');
+                    return;
+                }
+
+                const loginData = { email, password };
+                const endpoint = userType === 'parent' ? '/api/auth/login-parent' : '/api/auth/login-admin';
+
+                $.ajax({
+                    url: endpoint,
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(loginData),
+                    success: function(response) {
+                        if (response.success) {
+                            showToast('Login successful! Redirecting...', 'success');
+                            setTimeout(() => {
+                                if (userType === 'parent') {
+                                    window.location.href = '/Parent/ParentDashboard';
+                                } else {
+                                    window.location.href = '/Admin/AdminDashboard';
+                                }
+                            }, 1000);
+                        } else {
+                            showToast(response.message, 'danger');
+                        }
+                    },
+                    error: function(xhr) {
+                        const response = xhr.responseJSON;
+                        showToast(response?.message || 'Login failed. Please try again.', 'danger');
+                    }
+                });
+            });
+
+            function showToast(message, type) {
+                // Remove any existing toasts
+                $('#toastContainer').empty();
+
+                const toast = $(`
+                    <div class="toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                <i class="bi ${type === 'success' ? 'bi-check-circle' : 'bi-exclamation-circle'} me-2"></i>
+                                ${message}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                    </div>
+                `);
+
+                $('#toastContainer').append(toast);
+                const bsToast = new bootstrap.Toast(toast[0], { delay: 3000 });
+                bsToast.show();
+            }
+        });
+    </script>
+}

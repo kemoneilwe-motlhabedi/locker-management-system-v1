@@ -1,0 +1,557 @@
+﻿@{
+    ViewData["Title"] = "Manage Lockers";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
+    <div>
+        <h1 class="h2 text-primary-custom mb-1">Manage Lockers</h1>
+        <p class="text-muted mb-0">Locker inventory and assignment management</p>
+    </div>
+    <div class="btn-toolbar">
+        <button class="btn btn-school me-2" id="addLockerBtn">
+            <i class="bi bi-plus-circle me-2"></i>Add New Locker
+        </button>
+        <button class="btn btn-outline-primary" id="refreshLockersBtn">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Locker Statistics -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-primary-custom text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">Total Lockers</h6>
+                        <h3 class="card-text fw-bold mb-0" id="totalLockersCount">0</h3>
+                        <small class="text-white-50">System capacity</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-box-seam display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-success text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">Assigned</h6>
+                        <h3 class="card-text fw-bold mb-0" id="assignedLockersCount">0</h3>
+                        <small class="text-white-50">Currently in use</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-check-circle display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-primary text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">Available</h6>
+                        <h3 class="card-text fw-bold mb-0" id="availableLockersCount">0</h3>
+                        <small class="text-white-50">Ready for assignment</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-unlock display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-secondary-custom text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">Maintenance</h6>
+                        <h3 class="card-text fw-bold mb-0" id="maintenanceLockersCount">0</h3>
+                        <small class="text-white-50">Under repair</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-tools display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Locker Table -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-transparent border-bottom-0 pb-0">
+        <h5 class="card-title text-primary-custom mb-0">
+            <i class="bi bi-list-ul me-2"></i>Locker Inventory
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="lockersTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Locker Details</th>
+                        <th>Location</th>
+                        <th>Size</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                            Loading lockers...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Locker Modal -->
+<div class="modal fade" id="addLockerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-primary-custom text-white border-0">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 me-3">
+                        <i class="bi bi-plus-circle text-white"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0">Add New Locker</h5>
+                        <small class="text-white-50">Create new locker entry</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addLockerForm">
+                    <div class="mb-3">
+                        <label for="lockerLocation" class="form-label fw-bold">Location</label>
+                        <select class="form-select form-select-lg" id="lockerLocation" required>
+                            <option value="">Select Location</option>
+                            <option value="Block A, Ground Floor">Block A, Ground Floor</option>
+                            <option value="Block A, First Floor">Block A, First Floor</option>
+                            <option value="Block B, Ground Floor">Block B, Ground Floor</option>
+                            <option value="Block B, First Floor">Block B, First Floor</option>
+                            <option value="Block C, Ground Floor">Block C, Ground Floor</option>
+                            <option value="Block D, Ground Floor">Block D, Ground Floor</option>
+                            <option value="Near Gym">Near Gym</option>
+                            <option value="Near Library">Near Library</option>
+                        </select>
+                        <div class="form-text">Select the physical location</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="lockerSize" class="form-label fw-bold">Size</label>
+                        <select class="form-select form-select-lg" id="lockerSize" required>
+                            <option value="">Select Size</option>
+                            <option value="Small">Small</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Large">Large</option>
+                        </select>
+                        <div class="form-text">Choose locker size</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="lockerStatus" class="form-label fw-bold">Status</label>
+                        <select class="form-select form-select-lg" id="lockerStatus" required>
+                            <option value="">Select Status</option>
+                            <option value="Available">Available</option>
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Reserved">Reserved</option>
+                        </select>
+                        <div class="form-text">Set initial status</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-primary-custom" id="saveLockerBtn">
+                    <i class="bi bi-check-circle me-2"></i>Save Locker
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Locker Modal -->
+<div class="modal fade" id="editLockerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-secondary-custom text-white border-0">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 me-3">
+                        <i class="bi bi-pencil-square text-white"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0">Edit Locker</h5>
+                        <small class="text-white-50">Update locker information</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editLockerForm">
+                    <input type="hidden" id="editLockerId">
+                    <div class="mb-3">
+                        <label for="editLockerLocation" class="form-label fw-bold">Location</label>
+                        <select class="form-select form-select-lg" id="editLockerLocation" required>
+                            <option value="">Select Location</option>
+                            <option value="Block A, Ground Floor">Block A, Ground Floor</option>
+                            <option value="Block A, First Floor">Block A, First Floor</option>
+                            <option value="Block B, Ground Floor">Block B, Ground Floor</option>
+                            <option value="Block B, First Floor">Block B, First Floor</option>
+                            <option value="Block C, Ground Floor">Block C, Ground Floor</option>
+                            <option value="Block D, Ground Floor">Block D, Ground Floor</option>
+                            <option value="Near Gym">Near Gym</option>
+                            <option value="Near Library">Near Library</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editLockerSize" class="form-label fw-bold">Size</label>
+                        <select class="form-select form-select-lg" id="editLockerSize" required>
+                            <option value="">Select Size</option>
+                            <option value="Small">Small</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Large">Large</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editLockerStatus" class="form-label fw-bold">Status</label>
+                        <select class="form-select form-select-lg" id="editLockerStatus" required>
+                            <option value="">Select Status</option>
+                            <option value="Available">Available</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Reserved">Reserved</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-secondary-custom" id="updateLockerBtn">
+                    <i class="bi bi-check-circle me-2"></i>Update Locker
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadLockers();
+            setupLockerEventListeners();
+        });
+
+        function loadLockers() {
+            showLoading();
+            $.ajax({
+                url: '/Admin/GetLockers',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        updateLockersTable(response.lockers);
+                        updateLockerStats(response.lockers);
+                    } else {
+                        showToast('Failed to load lockers', 'error');
+                    }
+                },
+                error: handleApiError,
+                complete: hideLoading
+            });
+        }
+
+        function updateLockersTable(lockers) {
+            const tbody = $('#lockersTable tbody');
+
+            if (!lockers || lockers.length === 0) {
+                tbody.html(`
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <div class="py-4">
+                                <i class="bi bi-inbox display-4 text-muted"></i>
+                                <p class="mt-3 mb-0">No lockers found</p>
+                            </div>
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            let html = '';
+            lockers.forEach(locker => {
+                const assignedTo = locker.students && locker.students.length > 0
+                    ? locker.students.map(s =>
+                        `<div class="mb-1">
+                            <strong>${escapeHtml(s.name)} ${escapeHtml(s.surname)}</strong>
+                            <br>
+                            <small class="text-muted">${escapeHtml(s.studentNo)}</small>
+                         </div>`
+                      ).join('')
+                    : '<span class="text-muted">Not Assigned</span>';
+
+                const statusBadge = getStatusBadge(locker.status);
+
+                html += `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="bi bi-box text-primary-custom fs-4"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">Locker ${locker.lockerID}</h6>
+                                    <small class="text-muted">ID: ${locker.lockerID}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <small class="text-muted">${escapeHtml(locker.location)}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">${escapeHtml(locker.size)}</span>
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td>${assignedTo}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary edit-locker-btn" data-id="${locker.lockerID}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-outline-danger delete-locker-btn" data-id="${locker.lockerID}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.html(html);
+            initializeDataTable('#lockersTable');
+
+            $('.edit-locker-btn').on('click', function() {
+                const lockerId = $(this).data('id');
+                const locker = lockers.find(l => l.lockerID === lockerId);
+                if (locker) {
+                    openEditLockerModal(locker);
+                }
+            });
+
+            $('.delete-locker-btn').on('click', function() {
+                deleteLocker($(this).data('id'));
+            });
+        }
+
+        function updateLockerStats(lockers) {
+            const total = lockers.length;
+            const assigned = lockers.filter(l => l.status === 'Assigned').length;
+            const available = lockers.filter(l => l.status === 'Available').length;
+            const maintenance = lockers.filter(l => l.status === 'Maintenance').length;
+
+            $('#totalLockersCount').text(total);
+            $('#assignedLockersCount').text(assigned);
+            $('#availableLockersCount').text(available);
+            $('#maintenanceLockersCount').text(maintenance);
+        }
+
+        function setupLockerEventListeners() {
+            $('#refreshLockersBtn').on('click', loadLockers);
+            $('#addLockerBtn').on('click', function() {
+                $('#addLockerModal').modal('show');
+            });
+
+            $('#saveLockerBtn').on('click', saveNewLocker);
+            $('#updateLockerBtn').on('click', updateLocker);
+        }
+
+        function saveNewLocker() {
+            const form = $('#addLockerForm');
+            if (!form[0].checkValidity()) {
+                form[0].reportValidity();
+                return;
+            }
+
+            const newLocker = {
+                location: $('#lockerLocation').val(),
+                size: $('#lockerSize').val(),
+                status: $('#lockerStatus').val()
+            };
+
+            showLoading();
+            $.ajax({
+                url: '/Admin/AddLocker',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(newLocker),
+                success: function(response) {
+                    if (response.success) {
+                        showToast('Locker added successfully!', 'success');
+                        $('#addLockerModal').modal('hide');
+                        $('#addLockerForm')[0].reset();
+                        loadLockers();
+                    } else {
+                        showToast("Locker added successfully");
+                    }
+                },
+                error: handleApiError,
+                complete: hideLoading
+            });
+        }
+
+        function openEditLockerModal(locker) {
+            $('#editLockerId').val(locker.lockerID);
+            $('#editLockerLocation').val(locker.location);
+            $('#editLockerSize').val(locker.size);
+            $('#editLockerStatus').val(locker.status);
+            $('#editLockerModal').modal('show');
+        }
+
+        function updateLocker() {
+            const form = $('#editLockerForm');
+            if (!form[0].checkValidity()) {
+                form[0].reportValidity();
+                return;
+            }
+
+            const updatedLocker = {
+                lockerId: parseInt($('#editLockerId').val()),
+                location: $('#editLockerLocation').val(),
+                size: $('#editLockerSize').val(),
+                status: $('#editLockerStatus').val()
+            };
+
+            showLoading();
+
+            if (!updatedLocker.location || !updatedLocker.size || !updatedLocker.status) {
+                showToast('Please fill in all required fields', 'error');
+                return;
+            }
+
+            $.ajax({
+                url: '/Admin/UpdateLocker',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(updatedLocker),
+                success: function(response) {
+                    if (response.success) {
+                        showToast('Locker updated successfully!', 'success');
+                        $('#editLockerModal').modal('hide');
+                        loadLockers();
+                    } else {
+                        showToast(response.message, 'error');
+                    }
+                },
+                error: handleApiError,
+                complete: hideLoading
+            });
+        }
+
+        function deleteLocker(lockerId) {
+            if (!confirm('Are you sure you want to delete this locker? This action cannot be undone.')) {
+                return;
+            }
+
+            $.ajax({
+                url: '/Admin/DeleteLocker',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ lockerId }),
+                success: function(response) {
+                    if (response.success) {
+                        showToast('Locker deleted successfully!', 'success');
+                        loadLockers();
+                    } else {
+                        showToast(response.message, 'error');
+                    }
+                },
+                error: handleApiError
+            });
+        }
+
+        function initializeDataTable(selector) {
+            if ($.fn.DataTable.isDataTable(selector)) {
+                $(selector).DataTable().destroy();
+            }
+
+            $(selector).DataTable({
+                pageLength: 10,
+                responsive: true,
+                order: [[0, 'asc']],
+                language: {
+                    search: "Search lockers:",
+                    lengthMenu: "Show _MENU_ lockers",
+                    info: "Showing _START_ to _END_ of _TOTAL_ lockers"
+                }
+            });
+        }
+
+        function getStatusBadge(status) {
+            const statusMap = {
+                'available': 'success',
+                'assigned': 'primary-custom',
+                'maintenance': 'secondary-custom',
+                'reserved': 'warning'
+            };
+
+            const badgeClass = statusMap[status?.toLowerCase()] || 'secondary';
+            const statusText = status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown';
+
+            return `<span class="badge bg-${badgeClass}">${statusText}</span>`;
+        }
+
+        // Helper functions
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return unsafe.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function handleApiError(xhr) {
+            let message = 'An error occurred';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                message = xhr.responseJSON.message;
+            } else if (xhr.status === 0) {
+                message = 'Network error. Please check your connection.';
+            } else if (xhr.status === 401) {
+                message = 'Session expired. Please login again.';
+                setTimeout(() => window.location.href = '/Home/Login', 2000);
+            } else if (xhr.status === 403) {
+                message = 'Access denied.';
+            } else if (xhr.status === 500) {
+                message = 'Server error. Please try again later.';
+            }
+
+            showToast(message, 'error');
+            console.error('API Error:', xhr);
+        }
+
+        function showLoading() {
+            console.log("Loading...");
+        }
+
+        function hideLoading() {
+            console.log("Loading complete");
+        }
+    </script>
+}

@@ -1,0 +1,234 @@
+﻿@using AmandlaLockerSystem.Models
+@model List<Payment>
+
+@{
+    ViewData["Title"] = "Manage Payments";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2 text-primary-custom">Manage Payments</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button type="button" class="btn btn-sm btn-outline-primary" id="refreshPaymentsBtn">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary-custom text-white">
+                <h5 class="card-title mb-0"><i class="bi bi-credit-card me-2"></i>All Payments</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="paymentsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Parent</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                    Loading payments...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Viewing Proof of Payment -->
+<div class="modal fade" id="proofModal" tabindex="-1" aria-labelledby="proofModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-custom text-white">
+                <h5 class="modal-title" id="proofModalLabel">
+                    <i class="bi bi-file-earmark-text me-2"></i>Proof of Payment
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="text-muted" id="proofLoading">Loading proof of payment...</p>
+                <iframe id="proofViewer" style="width: 100%; height: 80vh; border: none; display: none;"></iframe>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            loadPaymentsTable();
+            $('#refreshPaymentsBtn').on('click', loadPaymentsTable);
+        });
+
+        function loadPaymentsTable() {
+            $('#paymentsTable tbody').html('<tr><td colspan="6" class="text-center">Loading payments...</td></tr>');
+
+            $.ajax({
+                url: '/Admin/GetAllPayments',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        renderPaymentsTable(response.payments);
+                    } else {
+                        $('#paymentsTable tbody').html('<tr><td colspan="6" class="text-center text-danger">Error loading payments.</td></tr>');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error loading payments:", error);
+                    handleApiError(xhr);
+                    $('#paymentsTable tbody').html('<tr><td colspan="6" class="text-center text-danger">Error loading payments.</td></tr>');
+                }
+            });
+        }
+
+        function renderPaymentsTable(payments) {
+            const tbody = $('#paymentsTable tbody');
+            tbody.empty();
+
+            if (!payments || payments.length === 0) {
+                tbody.append('<tr><td colspan="6" class="text-center text-muted py-4">No payments found.</td></tr>');
+                return;
+            }
+
+            payments.forEach(payment => {
+                const statusBadge = getStatusBadge(payment.status);
+                const parentName = payment.parent ? `${escapeHtml(payment.parent.name)} ${escapeHtml(payment.parent.surname)}` : 'N/A';
+
+                const row = `
+                    <tr>
+                        <td><strong>${payment.paymentID}</strong></td>
+                        <td>${parentName} (${escapeHtml(payment.parentID)})</td>
+                        <td>R ${payment.amount?.toFixed(2) || '0.00'}</td>
+                        <td>${formatDate(payment.paymentDate)}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            ${payment.proofOfPayment ?
+                                `<button class="btn btn-sm btn-outline-primary view-proof-btn" data-id="${payment.paymentID}" data-bs-toggle="modal" data-bs-target="#proofModal">
+                                    <i class="bi bi-eye me-1"></i> View Proof
+                                </button>`
+                                : '<span class="text-muted">No Proof</span>'}
+                        </td>
+                    </tr>
+                `;
+                tbody.append(row);
+            });
+
+            // Attach event listener for view proof buttons
+            $('.view-proof-btn').on('click', function() {
+                const paymentId = $(this).data('id');
+                viewProofOfPayment(paymentId);
+            });
+
+            // Initialize DataTable
+            if ($.fn.DataTable.isDataTable('#paymentsTable')) {
+                $('#paymentsTable').DataTable().destroy();
+            }
+
+            $('#paymentsTable').DataTable({
+                pageLength: 10,
+                responsive: true,
+                order: [[3, 'desc']],
+                language: {
+                    search: "Search payments:",
+                    lengthMenu: "Show _MENU_ payments per page",
+                    info: "Showing _START_ to _END_ of _TOTAL_ payments"
+                }
+            });
+        }
+
+        function getStatusBadge(status) {
+            const statusMap = {
+                'confirmed': 'success',
+                'pending_confirmation': 'warning',
+                'pending': 'warning',
+                'rejected': 'danger'
+            };
+
+            const badgeClass = statusMap[status?.toLowerCase()] || 'secondary';
+            const statusText = status ? status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' ') : 'Unknown';
+
+            return `<span class="badge bg-${badgeClass}">${statusText}</span>`;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-ZA', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+            } catch (e) {
+                return 'Invalid Date';
+            }
+        }
+
+        function viewProofOfPayment(paymentId) {
+            const viewer = $('#proofViewer');
+            const loading = $('#proofLoading');
+
+            viewer.hide().attr('src', '');
+            loading.show().text('Loading proof of payment...');
+
+            const url = `/Admin/ViewProofOfPayment?paymentId=${paymentId}`;
+
+            viewer.attr('src', url);
+
+            viewer.on('load', function() {
+                loading.hide();
+                viewer.show();
+            }).on('error', function() {
+                loading.text('Could not load file. File may be missing or corrupted.');
+                viewer.hide();
+            });
+        }
+
+        // Helper functions
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return unsafe.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function handleApiError(xhr) {
+            let message = 'An error occurred';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                message = xhr.responseJSON.message;
+            } else if (xhr.status === 0) {
+                message = 'Network error. Please check your connection.';
+            } else if (xhr.status === 401) {
+                message = 'Session expired. Please login again.';
+                setTimeout(() => window.location.href = '/Home/Login', 2000);
+            } else if (xhr.status === 403) {
+                message = 'Access denied.';
+            } else if (xhr.status === 500) {
+                message = 'Server error. Please try again later.';
+            }
+
+            showToast(message, 'error');
+            console.error('API Error:', xhr);
+        }
+    </script>
+}

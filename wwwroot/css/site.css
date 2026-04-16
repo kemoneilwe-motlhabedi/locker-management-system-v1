@@ -1,0 +1,214 @@
+/* Global Styles */
+:root {
+    --primary-color: #343a40; /* General/Public: Dark Gray */
+    --secondary-color: #212529; /* Darker Gray */
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --info-color: #17a2b8;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+/* Custom button styles */
+/* .btn-school styles are now defined in _Layout.cshtml, _AdminLayout.cshtml, and _ParentLayout.cshtml for theme-specific colors */
+
+.btn-outline-school {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+    .btn-outline-school:hover {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+/* Card enhancements */
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    transition: box-shadow 0.15s ease-in-out;
+}
+
+    .card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+
+.card-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+    font-weight: 600;
+}
+
+/* Table enhancements */
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: var(--secondary-color);
+    background-color: #f8f9fa;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Status badges */
+.status-badge {
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+    border-radius: 0.25rem;
+}
+
+/* Sidebar enhancements */
+/* Sidebar styles are now defined in _AdminLayout.cshtml and _ParentLayout.cshtml for theme-specific colors */
+
+.sidebar .nav-link {
+    transition: all 0.2s ease-in-out;
+}
+
+    .sidebar .nav-link:hover {
+        transform: translateX(5px);
+    }
+
+/* Toast notifications */
+.toast {
+    border-radius: 0.5rem;
+}
+
+/* Loading spinner */
+#loadingSpinner {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+}
+
+.content-loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Form enhancements */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(26, 82, 118, 0.25);
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--secondary-color);
+    margin-bottom: 0.5rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 250px;
+        height: 100vh;
+        z-index: 1000;
+        transition: left 0.3s ease-in-out;
+    }
+
+        .sidebar.show {
+            left: 0;
+        }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Animation classes */
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #a8a8a8;
+    }
+
+/* Print styles */
+@media print {
+    .sidebar,
+    .btn-toolbar,
+    .card-header .btn {
+        display: none !important;
+    }
+
+    .card {
+        border: 1px solid #dee2e6 !important;
+        box-shadow: none !important;
+    }
+}
+
+.report-content {
+    font-size: 0.9rem;
+}
+
+    .report-content table {
+        margin-bottom: 0;
+    }
+
+    .report-content .table th {
+        font-weight: 600;
+        width: 60%;
+    }
+
+    .report-content .progress {
+        background-color: #e9ecef;
+    }
+
+.report-pdf {
+    padding: 20px;
+    font-family: Arial, sans-serif;
+}
+
+    .report-pdf table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .report-pdf th, .report-pdf td {
+        padding: 8px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }

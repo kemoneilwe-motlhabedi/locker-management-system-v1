@@ -1,0 +1,256 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        /* New Admin Theme: Modern Teal and Soft Orange */
+        :root {
+            --theme-primary: #008080; /* Teal */
+            --theme-secondary: #ff7f50; /* Coral/Soft Orange */
+            --theme-text-light: #f8f9fa;
+            --theme-text-dark: #212529;
+            --theme-bg-light: #f0f8ff; /* Alice Blue */
+        }
+
+        .bg-primary-custom {
+            background-color: var(--theme-primary) !important;
+        }
+
+        .text-primary-custom {
+            color: var(--theme-primary) !important;
+        }
+
+        .bg-secondary-custom {
+            background-color: var(--theme-secondary) !important;
+        }
+
+        .text-secondary-custom {
+            color: var(--theme-secondary) !important;
+        }
+
+        body {
+            background-color: var(--theme-bg-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            padding: 48px 0 0;
+            box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+            background-color: var(--theme-primary);
+            color: var(--theme-text-light);
+        }
+
+        .sidebar-sticky {
+            position: relative;
+            top: 0;
+            height: calc(100vh - 48px);
+            padding-top: .5rem;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .sidebar .nav-link {
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.75rem 1rem;
+            border-left: 4px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+            .sidebar .nav-link.active {
+                color: var(--theme-secondary);
+                background-color: rgba(255, 255, 255, 0.1);
+                border-left: 4px solid var(--theme-secondary);
+                font-weight: bold;
+            }
+
+            .sidebar .nav-link:hover {
+                color: var(--theme-secondary);
+                background-color: rgba(255, 255, 255, 0.05);
+            }
+
+        .navbar-custom {
+            background-color: var(--theme-primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .main-content {
+            margin-left: 200px;
+            padding-top: 20px;
+        }
+
+        .card {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .btn-school {
+            background-color: var(--theme-secondary);
+            color: var(--theme-text-dark);
+            border: 1px solid var(--theme-secondary);
+            transition: all 0.3s ease;
+        }
+
+            .btn-school:hover {
+                background-color: #ff6347;
+                border-color: #ff6347;
+                color: var(--theme-text-light);
+            }
+
+        .modal-header {
+            background-color: var(--theme-primary);
+            color: white;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+
+            .modal-header .btn-close {
+                filter: invert(1);
+            }
+
+        .content-section {
+            display: none;
+        }
+
+            .content-section.active {
+                display: block;
+            }
+    </style>
+</head>
+<body>
+    <!-- Toast Container -->
+    <div id="toastContainer" style="position: fixed; top: 20px; right: 20px; z-index: 1100;"></div>
+
+
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="sidebar-sticky">
+                    <div class="text-center pt-3 pb-2">
+                        <h5 class="text-white">Amandla High School</h5>
+                        <p class="text-white-50 small">Admin Dashboard</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" data-section="dashboard">
+                                <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="lockers">
+                                <i class="bi bi-box-seam me-2"></i>Manage Lockers
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="waiting-list">
+                                <i class="bi bi-list-check me-2"></i>Waiting List
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="students">
+                                <i class="bi bi-people me-2"></i>Manage Students
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="reports">
+                                <i class="bi bi-bar-chart me-2"></i>Reports
+                            </a>
+                        </li>
+                    </ul>
+
+                    <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-white-50 text-uppercase">
+                        <span>Account</span>
+                    </h6>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="adminLogoutLink">
+                                <i class="bi bi-box-arrow-right me-2"></i>Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Locker Modal -->
+    <div class="modal fade" id="addLockerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-box-seam me-2"></i>Add New Locker
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addLockerForm">
+                        <div class="mb-3">
+                            <label for="lockerLocation" class="form-label fw-bold">Location *</label>
+                            <select class="form-select form-select-lg" id="lockerLocation" required>
+                                <option value="">Select Location</option>
+                                <option value="Block A, Ground Floor">Block A, Ground Floor</option>
+                                <option value="Block A, First Floor">Block A, First Floor</option>
+                                <option value="Block B, Ground Floor">Block B, Ground Floor</option>
+                                <option value="Block B, First Floor">Block B, First Floor</option>
+                                <option value="Near Gym">Near Gym</option>
+                                <option value="Near Library">Near Library</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="lockerSize" class="form-label fw-bold">Size *</label>
+                            <select class="form-select form-select-lg" id="lockerSize" required>
+                                <option value="">Select Size</option>
+                                <option value="Small">Small</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Large">Large</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="lockerStatus" class="form-label fw-bold">Status *</label>
+                            <select class="form-select form-select-lg" id="lockerStatus" required>
+                                <option value="">Select Status</option>
+                                <option value="Available">Available</option>
+                                <option value="Maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-school" id="saveLockerBtn">
+                        <i class="bi bi-save me-2"></i>Save Locker
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

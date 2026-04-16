@@ -1,0 +1,412 @@
+﻿@{
+    ViewData["Title"] = "Apply for Locker";
+    Layout = "_ParentLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
+    <div>
+        <h1 class="h2 text-primary-custom mb-1">Apply for Locker (2026)</h1>
+        <p class="text-muted mb-0">Submit locker applications for your students</p>
+    </div>
+    <div class="btn-toolbar">
+        <button class="btn btn-outline-primary" id="refreshApplicationsBtn">
+            <i class="bi bi-arrow-clockwise me-2"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Application Management -->
+<div class="row g-4">
+    <!-- Application Form Section -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-primary-custom text-white border-0">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 me-3">
+                        <i class="bi bi-journal-plus text-white"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0">New Locker Application</h5>
+                        <small class="text-white-50">Apply for student locker</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info border-0 bg-light">
+                    <i class="bi bi-info-circle me-2 text-primary-custom"></i>
+                    <strong>Important:</strong> You can apply for one locker per student. Locker assignments are subject to availability.
+                </div>
+
+                <form id="lockerApplicationForm">
+                    <div class="mb-4">
+                        <label for="applicationStudent" class="form-label fw-bold">Select Student</label>
+                        <select class="form-select form-select-lg" id="applicationStudent" required>
+                            <option value="">Select a student</option>
+                        </select>
+                        <div class="form-text">Only students without existing lockers or pending applications are shown</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Student Information</label>
+                        <div id="studentInfo" class="card bg-light border-0" style="display: none;">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label class="form-label text-muted small mb-1">Grade</label>
+                                        <p class="fw-bold mb-0" id="studentGrade">-</p>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label text-muted small mb-1">Status</label>
+                                        <p class="mb-0" id="studentStatus">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-school btn-lg py-3">
+                            <i class="bi bi-send me-2"></i>Submit Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Applications Section -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-transparent border-bottom-0 pb-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="card-title text-primary-custom mb-0">
+                        <i class="bi bi-clock-history me-2"></i>Current Applications
+                    </h5>
+                    <span class="badge bg-primary-custom" id="applicationsCountBadge">0</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="applicationsContainer">
+                    <div class="text-center text-muted py-4">
+                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                        Loading applications...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Information Section -->
+    <div class="col-lg-12">
+        <div class="row g-4">
+            <!-- Application Process -->
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-primary-custom text-white border-0">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-white bg-opacity-20 rounded-circle p-2 me-3">
+                                <i class="bi bi-question-circle text-white"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title mb-0">Application Process</h5>
+                                <small class="text-white-50">Step-by-step guide</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-primary-custom"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">1. Submit Application</h6>
+                                    <p class="small text-muted mb-0">Apply for a locker for your student</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-secondary-custom"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">2. Provisional Assignment</h6>
+                                    <p class="small text-muted mb-0">If available, locker will be provisionally assigned</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-primary-custom"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">3. Make Payment</h6>
+                                    <p class="small text-muted mb-0">Pay R100 locker fee with proof of payment</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-primary-custom"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">4. Confirmation</h6>
+                                    <p class="small text-muted mb-0">Admin confirms payment and assigns locker</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grade Limitations -->
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-secondary-custom text-white border-0">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-white bg-opacity-20 rounded-circle p-2 me-3">
+                                <i class="bi bi-exclamation-triangle text-white"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title mb-0">Grade Limitations</h5>
+                                <small class="text-white-50">Availability by grade</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="lead mb-3">Locker availability is limited by grade:</p>
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span><strong>Grade 8</strong></span>
+                                    <span class="badge bg-primary-custom">Max 10 lockers</span>
+                                </div>
+                            </div>
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span><strong>Grade 12</strong></span>
+                                    <span class="badge bg-primary-custom">Max 5 lockers</span>
+                                </div>
+                            </div>
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span><strong>Other grades</strong></span>
+                                    <span class="badge bg-secondary">Based on availability</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-3 mb-0">Students may be placed on a waiting list if limits are reached.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            loadApplicationData();
+            setupApplicationEventListeners();
+        });
+
+        function setupApplicationEventListeners() {
+            $('#refreshApplicationsBtn').on('click', function() {
+                loadCurrentApplications();
+                showToast('Applications refreshed', 'success');
+            });
+        }
+
+        function loadApplicationData() {
+            loadEligibleStudents();
+            loadCurrentApplications();
+        }
+
+        function loadEligibleStudents() {
+            $.ajax({
+                url: '/Parent/GetMyStudents',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        updateApplicationForm(response.students);
+                    } else {
+                        showToast('Failed to load students', 'error');
+                    }
+                },
+                error: handleApiError
+            });
+        }
+
+        function updateApplicationForm(students) {
+            const select = $('#applicationStudent');
+            select.empty().append('<option value="">Select a student</option>');
+
+            // Only show students who don't have lockers and don't have pending applications
+            const eligibleStudents = students.filter(s => !s.hasLocker && !s.hasPendingApplication);
+
+            if (eligibleStudents.length === 0) {
+                select.append('<option value="" disabled>No eligible students found</option>');
+                $('#studentInfo').hide();
+                return;
+            }
+
+            eligibleStudents.forEach(student => {
+                select.append(`<option value="${student.studentNo}" data-grade="${student.gradeNo}">
+                            ${student.name} ${student.surname} (${student.gradeNo})
+                        </option>`);
+            });
+
+            // Show student info when selected
+            select.on('change', function () {
+                const selectedOption = $(this).find('option:selected');
+                const grade = selectedOption.data('grade');
+
+                if (grade) {
+                    $('#studentGrade').text(grade);
+                    $('#studentStatus').html('<span class="badge bg-success">Eligible for locker application</span>');
+                    $('#studentInfo').show();
+                } else {
+                    $('#studentInfo').hide();
+                }
+            });
+        }
+
+        function loadCurrentApplications() {
+            $.ajax({
+                url: '/Parent/GetMyBookings',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        updateApplicationsDisplay(response.bookings);
+                    } else {
+                        showToast('Failed to load applications', 'error');
+                    }
+                },
+                error: handleApiError
+            });
+        }
+
+        function updateApplicationsDisplay(bookings) {
+            const container = $('#applicationsContainer');
+
+            if (!bookings || bookings.length === 0) {
+                container.html(`
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox display-4 text-muted"></i>
+                        <p class="mt-2 mb-0">No applications found</p>
+                        <p class="small">Submit your first locker application using the form</p>
+                    </div>
+                `);
+                $('#applicationsCountBadge').text('0');
+                return;
+            }
+
+            let html = '<div class="list-group list-group-flush">';
+            bookings.forEach(booking => {
+                const statusConfig = {
+                    'waiting': { icon: 'bi-clock', class: 'warning', text: 'On Waiting List' },
+                    'provisional': { icon: 'bi-hourglass-split', class: 'info', text: 'Provisional Assignment' },
+                    'pending_confirmation': { icon: 'bi-arrow-repeat', class: 'primary', text: 'Payment Pending Confirmation' },
+                    'confirmed': { icon: 'bi-check-circle', class: 'success', text: 'Confirmed' }
+                };
+
+                const config = statusConfig[booking.status] || { icon: 'bi-question', class: 'secondary', text: booking.status };
+
+                html += `
+                    <div class="list-group-item border-0 px-0 mb-3">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">${booking.studentName}</h6>
+                                        <p class="mb-2 small">
+                                            <span class="badge bg-primary-custom">${booking.gradeNo}</span>
+                                            ${booking.lockerLocation ? `<span class="badge bg-secondary-custom ms-1">${booking.lockerLocation}</span>` : ''}
+                                        </p>
+                                        <small class="text-muted">Applied: ${formatDate(booking.bookingDate)}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-${config.class} mb-2">
+                                            <i class="bi ${config.icon} me-1"></i>${config.text}
+                                        </span>
+                                        ${booking.status === 'provisional' ? `
+                                            <div>
+                                                <button class="btn btn-primary btn-sm" onclick="switchSection('payments')">
+                                                    <i class="bi bi-credit-card me-1"></i>Pay Now
+                                                </button>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            container.html(html);
+            $('#applicationsCountBadge').text(bookings.length);
+        }
+
+        function setupApplicationEventListeners() {
+            $('#lockerApplicationForm').on('submit', function (e) {
+                e.preventDefault();
+                const studentNo = $('#applicationStudent').val();
+                if (!studentNo) {
+                    showToast('Please select a student.', 'danger');
+                    return;
+                }
+
+                // Show loading state
+                const submitBtn = $(this).find('button[type="submit"]');
+                const originalText = submitBtn.html();
+                submitBtn.prop('disabled', true).html('<div class="spinner-border spinner-border-sm me-2"></div>Submitting...');
+
+                // API call to submit application
+                $.ajax({
+                    url: '/Parent/ApplyForLocker',
+                    type: 'POST',
+                    data: { studentNo: studentNo },
+                    success: function (response) {
+                        if (response.success) {
+                            showToast('Application submitted successfully!', 'success');
+                            loadApplicationData(); // Reload data
+                            $('#lockerApplicationForm')[0].reset();
+                            $('#studentInfo').hide();
+                        } else {
+                            showToast(response.message || 'Application failed.', 'danger');
+                        }
+                    },
+                    error: handleApiError,
+                    complete: function() {
+                        submitBtn.prop('disabled', false).html(originalText);
+                    }
+                });
+            });
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        function switchSection(sectionName) {
+            $('[data-section="' + sectionName + '"]').click();
+        }
+    </script>
+
+    <style>
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -2rem;
+            top: 0.25rem;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+        }
+
+        .timeline-content {
+            padding-left: 1rem;
+        }
+    </style>
+}

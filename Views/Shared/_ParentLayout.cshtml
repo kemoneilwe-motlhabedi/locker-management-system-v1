@@ -1,0 +1,542 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Parent Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        :root {
+            --theme-primary: #008080; /* Teal */
+            --theme-secondary: #ff7f50; /* Coral/Soft Orange */
+            --theme-text-light: #f8f9fa;
+            --theme-text-dark: #212529;
+            --theme-bg-light: #f0f8ff; /* Alice Blue */
+        }
+
+        body {
+            background-color: var(--theme-bg-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background-color: var(--theme-primary);
+            color: white;
+        }
+
+            .sidebar .nav-link {
+                color: rgba(255, 255, 255, 0.8);
+                padding: 0.75rem 1rem;
+                border-radius: 0.25rem;
+                margin: 0.125rem 0;
+            }
+
+                .sidebar .nav-link:hover, .sidebar .nav-link.active {
+                    color: white;
+                    background-color: rgba(255, 255, 255, 0.1);
+                }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        .card {
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-school {
+            background-color: var(--theme-primary);
+            color: white;
+            border-color: var(--theme-primary);
+        }
+
+            .btn-school:hover {
+                background-color: #006666;
+                color: white;
+            }
+
+        #toastContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1100;
+        }
+
+        .text-primary-custom {
+            color: var(--theme-primary) !important;
+        }
+
+        .bg-primary-custom {
+            background-color: var(--theme-primary) !important;
+        }
+
+        .text-secondary-custom {
+            color: var(--theme-secondary) !important;
+        }
+
+        .bg-secondary-custom {
+            background-color: var(--theme-secondary) !important;
+        }
+
+        /* Section switching styles */
+        .content-section {
+            display: none;
+        }
+
+            .content-section.active {
+                display: block;
+            }
+
+        /* Loading spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--theme-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <h4>Amandla High School</h4>
+                        <p class="text-muted">Parent Portal</p>
+                        <p class="text-light small">Welcome, @ViewBag.ParentName</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" data-section="dashboard">
+                                <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="apply-locker">
+                                <i class="bi bi-journal-plus me-2"></i>Apply for Locker
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="my-students">
+                                <i class="bi bi-people me-2"></i>My Students
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="payments">
+                                <i class="bi bi-credit-card me-2"></i>Payments
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="parentLogoutLink">
+                                <i class="bi bi-box-arrow-right me-2"></i>Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="content-section active">
+                    @RenderBody()
+                </div>
+
+                <!-- Apply for Locker Section -->
+                <div id="apply-locker" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2 text-primary-custom">Apply for Locker</h1>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-primary-custom text-white">
+                                    <h5 class="card-title mb-0"><i class="bi bi-journal-plus me-2"></i>New Locker Application</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="lockerApplicationForm">
+                                        <div class="mb-3">
+                                            <label for="applicationStudent" class="form-label">Select Student</label>
+                                            <select class="form-select" id="applicationStudent" required>
+                                                <option value="">Select a student</option>
+                                            </select>
+                                            <div class="form-text">Only students without lockers and pending applications are shown.</div>
+                                        </div>
+                                        <button type="submit" class="btn btn-school">
+                                            <i class="bi bi-send me-2"></i>Submit Application
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="card shadow-sm mt-4">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0"><i class="bi bi-list-check me-2"></i>My Applications</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Student</th>
+                                                    <th>Grade</th>
+                                                    <th>Status</th>
+                                                    <th>Locker</th>
+                                                    <th>Date Applied</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="applicationsTable">
+                                                <tr>
+                                                    <td colspan="5" class="text-center text-muted">Loading applications...</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-secondary-custom text-white">
+                                    <h5 class="card-title mb-0"><i class="bi bi-info-circle me-2"></i>Application Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <h6>Application Process:</h6>
+                                    <ol class="small">
+                                        <li>Select your student from the dropdown</li>
+                                        <li>Submit the application</li>
+                                        <li>If locker is available, it will be provisionally assigned</li>
+                                        <li>Make payment to confirm the locker assignment</li>
+                                        <li>If no lockers available, you'll be added to waiting list</li>
+                                    </ol>
+
+                                    <h6>Locker Fees:</h6>
+                                    <ul class="small">
+                                        <li>Annual Locker Fee: R 100</li>                       
+                                        <li><strong>Total: R 100</strong></li>
+                                    </ul>
+
+                                    <div class="alert alert-info mt-3">
+                                        <i class="bi bi-lightbulb me-2"></i>
+                                        <strong>Tip:</strong> Applications are processed on a first-come, first-served basis.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Students Section -->
+                <div id="my-students" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2 text-primary-custom">My Students</h1>
+                        <div class="btn-toolbar mb-2 mb-md-0">
+                            <button type="button" class="btn btn-school" data-bs-toggle="modal" data-bs-target="#linkStudentModal">
+                                <i class="bi bi-plus-circle me-2"></i>Add Student
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-primary-custom text-white">
+                                    <h5 class="card-title mb-0"><i class="bi bi-people me-2"></i>Linked Students</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Student Number</th>
+                                                    <th>Name</th>
+                                                    <th>Grade</th>
+                                                    <th>Locker</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="studentsTable">
+                                                <tr>
+                                                    <td colspan="5" class="text-center text-muted">Loading students...</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payments Section -->
+                <div id="payments" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2 text-primary-custom">Payments</h1>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-primary-custom text-white">
+                                    <h5 class="card-title mb-0"><i class="bi bi-credit-card me-2"></i>Submit Payment</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="paymentForm">
+                                        <div class="mb-3">
+                                            <label for="paymentStudent" class="form-label">Select Student</label>
+                                            <select class="form-select" id="paymentStudent" required>
+                                                <option value="">Select a student</option>
+                                            </select>
+                                            <div class="form-text">Only students with approved locker assignments are shown.</div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="proofOfPayment" class="form-label">Proof of Payment</label>
+                                            <input type="file" class="form-control" id="proofOfPayment" accept=".jpg,.jpeg,.png,.pdf" required>
+                                            <div class="form-text">Upload proof of payment (JPG, PNG, or PDF, max 5MB)</div>
+                                        </div>
+
+                                        <button type="submit" class="btn btn-school">
+                                            <i class="bi bi-upload me-2"></i>Submit Payment
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="card shadow-sm mt-4">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0"><i class="bi bi-clock-history me-2"></i>Payment History</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Student</th>
+                                                    <th>Amount</th>
+                                                    <th>Status</th>
+                                                    <th>Proof</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="paymentsTable">
+                                                <tr>
+                                                    <td colspan="5" class="text-center text-muted">Loading payment history...</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-secondary-custom text-white">
+                                    <h5 class="card-title mb-0"><i class="bi bi-bank me-2"></i>Payment Details</h5>
+                                </div>
+                                <div class="card-body">
+                                    <h6>Banking Details:</h6>
+                                    <div class="bg-light p-3 rounded small">
+                                        <strong>Bank:</strong> Standard Bank<br>
+                                        <strong>Account Name:</strong> Amandla High School<br>
+                                        <strong>Account Number:</strong> 0123456789<br>
+                                        <strong>Branch Code:</strong> 051001<br>
+                                        <strong>Reference:</strong> Student Number
+                                    </div>
+
+                                    <h6 class="mt-3">Payment Amount:</h6>
+                                    <ul class="small">
+                                        <li><strong>Total: R 100</strong></li>
+                                    </ul>
+
+                                    <div class="alert alert-warning mt-3">
+                                        <i class="bi bi-exclamation-triangle me-2"></i>
+                                        <strong>Important:</strong> Use student number as reference when making payment.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    @* <!-- Link Student Modal -->
+    <div class="modal fade" id="linkStudentModal" tabindex="-1" aria-labelledby="linkStudentModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary-custom text-white">
+                    <h5 class="modal-title" id="linkStudentModalLabel"><i class="bi bi-plus-circle me-2"></i>Add Student</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="linkStudentForm">
+                        <div class="mb-3">
+                            <label for="studentNo" class="form-label">Student Number</label>
+                            <input type="text" class="form-control" id="studentNo" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="studentName" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="studentName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="studentSurname" class="form-label">Surname</label>
+                            <input type="text" class="form-control" id="studentSurname" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="studentGrade" class="form-label">Grade</label>
+                            <select class="form-select" id="studentGrade" required>
+                                <option value="">Select Grade</option>
+                                <option value="8">Grade 8</option>
+                                <option value="9">Grade 9</option>
+                                <option value="10">Grade 10</option>
+                                <option value="11">Grade 11</option>
+                                <option value="12">Grade 12</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-school" id="linkStudentBtn">Add Student</button>
+                </div>
+            </div>
+        </div>
+    </div> *@
+
+    <!-- Payment Instructions Modal -->
+    <div class="modal fade" id="paymentInstructionsModal" tabindex="-1" aria-labelledby="paymentInstructionsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary-custom text-white">
+                    <h5 class="modal-title" id="paymentInstructionsModalLabel"><i class="bi bi-credit-card me-2"></i>Payment Instructions</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle me-2"></i>
+                        <strong>Locker provisionally assigned!</strong> Please make payment to confirm your locker.
+                    </div>
+
+                    <h6>Banking Details:</h6>
+                    <div class="bg-light p-3 rounded mb-3">
+                        <strong>Bank:</strong> Standard Bank<br>
+                        <strong>Account Name:</strong> Amandla High School<br>
+                        <strong>Account Number:</strong> 0123456789<br>
+                        <strong>Branch Code:</strong> 051001<br>
+                        <strong>Reference:</strong> Your Student Number
+                    </div>
+
+                    <h6>Payment Amount: R 100</h6>
+                 
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        After making payment, upload your proof of payment in the Payments section.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-school" data-bs-dismiss="modal">Got it!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="linkStudentModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Add Student to Your Account</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="linkStudentForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="studentNo" class="form-label">Student Number *</label>
+                                <input type="text" class="form-control" id="studentNo"
+                                       placeholder="Enter student number" required maxlength="6">
+                                <div class="form-text">6-digit student number</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="studentGrade" class="form-label">Grade *</label>
+                                <select class="form-select" id="studentGrade" required>
+                                    <option value="">Select Grade</option>
+                                    <option value="Grade8">Grade 8</option>
+                                    <option value="Grade9">Grade 9</option>
+                                    <option value="Grade10">Grade 10</option>
+                                    <option value="Grade11">Grade 11</option>
+                                    <option value="Grade12">Grade 12</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="studentName" class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="studentName"
+                                       placeholder="Enter first name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="studentSurname" class="form-label">Surname *</label>
+                                <input type="text" class="form-control" id="studentSurname"
+                                       placeholder="Enter surname" required>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Important:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Student number must exist in the school system</li>
+                                <li>Student surname must match your registered surname</li>
+                                <li>All information will be verified by administration</li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-school" id="linkStudentBtn">
+                        <i class="bi bi-plus-circle me-2"></i>Add Student
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/parent.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

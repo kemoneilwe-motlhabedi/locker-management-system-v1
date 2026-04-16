@@ -1,0 +1,724 @@
+﻿@{
+    ViewData["Title"] = "Waiting List";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
+    <div>
+        <h1 class="h2 text-primary-custom mb-1">Waiting List & Pending Confirmations</h1>
+        <p class="text-muted mb-0">Manage student locker requests and payment approvals</p>
+    </div>
+    <div class="btn-toolbar">
+        <button class="btn btn-outline-primary" id="refreshWaitingBtn">
+            <i class="bi bi-arrow-clockwise me-2"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <!-- Tabs for Waiting List and Pending Confirmations -->
+        <div class="border-bottom">
+            <ul class="nav nav-tabs nav-tabs-custom mb-0" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="waitingListTab" data-bs-toggle="tab" data-bs-target="#waitingListContent" type="button" role="tab">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary-custom rounded-circle p-1 me-2">
+                                <i class="bi bi-hourglass-split text-white"></i>
+                            </div>
+                            <div class="text-start">
+                                <div class="fw-bold">Waiting List</div>
+                                <small class="d-none d-md-block">Students awaiting assignment</small>
+                            </div>
+                        </div>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pendingConfirmTab" data-bs-toggle="tab" data-bs-target="#pendingConfirmContent" type="button" role="tab">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-secondary-custom rounded-circle p-1 me-2">
+                                <i class="bi bi-clock-history text-white"></i>
+                            </div>
+                            <div class="text-start">
+                                <div class="fw-bold">Pending Confirmations</div>
+                                <small class="d-none d-md-block">Awaiting payment approval</small>
+                            </div>
+                        </div>
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="tab-content p-4">
+            <!-- Waiting List Tab -->
+            <div class="tab-pane fade show active" id="waitingListContent" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="card-title mb-0 text-primary-custom">
+                        <i class="bi bi-people me-2"></i>Students Waiting for Locker Assignment
+                    </h5>
+                    <span class="badge bg-primary-custom fs-6" id="waitingListCount">0 students</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="waitingListTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student Details</th>
+                                <th>Grade</th>
+                                <th>Parent Information</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-5">
+                                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                    Loading waiting list...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pending Confirmations Tab -->
+            <div class="tab-pane fade" id="pendingConfirmContent" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="card-title mb-0 text-secondary-custom">
+                        <i class="bi bi-currency-dollar me-2"></i>Pending Locker Confirmations
+                    </h5>
+                    <span class="badge bg-secondary-custom fs-6" id="pendingConfirmCount">0 pending</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="pendingConfirmTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student Details</th>
+                                <th>Grade</th>
+                                <th>Parent Information</th>
+                                <th>Applied Date</th>
+                                <th>Payment Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-5">
+                                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                    Loading pending confirmations...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modern Payment Details Modal -->
+<div class="modal fade" id="paymentDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-primary-custom text-white border-0">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 me-3">
+                        <i class="bi bi-receipt text-white"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0">Payment Verification</h5>
+                        <small class="text-white-50">Review payment details and proof of payment</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div id="paymentDetailsContent">
+                    <div class="text-center text-muted py-5">
+                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                        Loading payment details...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Assignment Modal -->
+<div class="modal fade" id="confirmAssignmentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-success text-white border-0">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 me-3">
+                        <i class="bi bi-check-circle text-white"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0">Confirm Locker Assignment</h5>
+                        <small class="text-white-50">Approve locker allocation</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <i class="bi bi-shield-check text-success display-4"></i>
+                </div>
+                <p class="text-center">Are you sure you want to confirm the locker assignment for:</p>
+                <h5 class="text-center text-primary-custom fw-bold mb-3" id="confirmStudentName"></h5>
+                <p class="text-muted text-center small">This will assign the locker and update the payment status to confirmed.</p>
+                <input type="hidden" id="confirmBookingId">
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-success" id="confirmAssignmentBtn">
+                    <i class="bi bi-check-circle me-2"></i>Confirm Assignment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            loadWaitingList();
+            loadPendingConfirmations();
+            setupEventListeners();
+        });
+
+        function loadWaitingList() {
+            $.ajax({
+                url: '/Admin/GetWaitingList',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        updateWaitingListTable(response.waiting_list);
+                        $('#waitingListCount').text(response.waiting_list?.length + ' students');
+                    } else {
+                        showToast('Failed to load waiting list', 'error');
+                    }
+                },
+                error: handleApiError
+            });
+        }
+
+        function loadPendingConfirmations() {
+            $.ajax({
+                url: '/Admin/GetPendingConfirmations',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        updatePendingConfirmTable(response.pending_confirmations);
+                        $('#pendingConfirmCount').text(response.pending_confirmations?.length + ' pending');
+                    } else {
+                        showToast('Failed to load pending confirmations', 'error');
+                    }
+                },
+                error: handleApiError
+            });
+        }
+
+        function updateWaitingListTable(bookings) {
+            const tbody = $('#waitingListTable tbody');
+
+            if (!bookings || bookings.length === 0) {
+                tbody.html(`
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <div class="py-4">
+                                <i class="bi bi-inbox display-4 text-muted"></i>
+                                <p class="mt-3 mb-0">No students in waiting list</p>
+                            </div>
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            let html = '';
+            bookings.forEach(booking => {
+                const student = booking.student || {};
+                const parentDisplay = getParentDisplay(student);
+                const appliedDate = new Date(booking.bookingDate).toLocaleDateString('en-ZA', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                html += `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="bi bi-person-circle text-primary-custom fs-4"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">${escapeHtml(student.name)} ${escapeHtml(student.surname)}</h6>
+                                    <small class="text-muted">${escapeHtml(student.studentNo)}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-custom fs-6">Grade ${escapeHtml(student.gradeNo)}</span>
+                        </td>
+                        <td>
+                            <small class="text-muted">${escapeHtml(parentDisplay)}</small>
+                        </td>
+                        <td>
+                            <span class="text-muted">${appliedDate}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-warning text-dark">
+                                <i class="bi bi-clock me-1"></i>Waiting
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.html(html);
+            initializeDataTable('#waitingListTable');
+        }
+
+        function updatePendingConfirmTable(bookings) {
+            const tbody = $('#pendingConfirmTable tbody');
+
+            if (!bookings || bookings.length === 0) {
+                tbody.html(`
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <div class="py-4">
+                                <i class="bi bi-check2-circle display-4 text-muted"></i>
+                                <p class="mt-3 mb-0">No pending confirmations</p>
+                            </div>
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            let html = '';
+            bookings.forEach(booking => {
+                const student = booking.student || {};
+                const parentDisplay = getParentDisplay(student);
+                const appliedDate = new Date(booking.bookingDate).toLocaleDateString('en-ZA', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                const paymentStatus = getPaymentStatus(student);
+
+                html += `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="bi bi-person-circle text-primary-custom fs-4"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">${escapeHtml(student.name)} ${escapeHtml(student.surname)}</h6>
+                                    <small class="text-muted">${escapeHtml(student.studentNo)}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-custom fs-6">Grade ${escapeHtml(student.gradeNo)}</span>
+                        </td>
+                        <td>
+                            <small class="text-muted">${escapeHtml(parentDisplay)}</small>
+                        </td>
+                        <td>
+                            <span class="text-muted">${appliedDate}</span>
+                        </td>
+                        <td>
+                            ${paymentStatus}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary view-payment-btn" data-id="${booking.bookingID}" title="View Payment Details">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-success confirm-assignment-btn" data-id="${booking.bookingID}" data-student="${escapeHtml(student.name)} ${escapeHtml(student.surname)}" title="Confirm Assignment">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.html(html);
+            initializeDataTable('#pendingConfirmTable');
+
+            // Event listeners for buttons
+            $('.view-payment-btn').on('click', function () {
+                const bookingId = $(this).data('id');
+                viewPaymentDetails(bookingId);
+            });
+
+            $('.confirm-assignment-btn').on('click', function () {
+                const bookingId = $(this).data('id');
+                const studentName = $(this).data('student');
+                $('#confirmBookingId').val(bookingId);
+                $('#confirmStudentName').text(studentName);
+                $('#confirmAssignmentModal').modal('show');
+            });
+        }
+
+        function viewPaymentDetails(bookingId) {
+            const contentDiv = $('#paymentDetailsContent');
+            contentDiv.html(`
+                <div class="text-center text-muted py-5">
+                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                    Loading payment details...
+                </div>
+            `);
+
+            $.ajax({
+                url: '/Admin/GetPendingConfirmations',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        const booking = response.pending_confirmations.find(b => b.bookingID === bookingId);
+                        if (booking && booking.student && booking.student.parentStudents && booking.student.parentStudents.length > 0) {
+                            const parent = booking.student.parentStudents[0].parent;
+                            const payments = parent.payments || [];
+
+                            renderModernPaymentDetails(contentDiv, booking, parent, payments);
+                        } else {
+                            contentDiv.html(`
+                                <div class="text-center text-danger py-5">
+                                    <i class="bi bi-exclamation-circle display-4"></i>
+                                    <p class="mt-3">Payment details not found</p>
+                                </div>
+                            `);
+                        }
+                    }
+                },
+                error: function () {
+                    contentDiv.html(`
+                        <div class="text-center text-danger py-5">
+                            <i class="bi bi-x-circle display-4"></i>
+                            <p class="mt-3">Error loading payment details</p>
+                        </div>
+                    `);
+                }
+            });
+
+            $('#paymentDetailsModal').modal('show');
+        }
+
+        function renderModernPaymentDetails(container, booking, parent, payments) {
+            const student = booking.student;
+
+            let html = `
+                <div class="row g-0">
+                    <!-- Student & Parent Info -->
+                    <div class="col-lg-6">
+                        <div class="p-4 border-end">
+                            <h6 class="text-primary-custom mb-3">
+                                <i class="bi bi-person me-2"></i>Student Information
+                            </h6>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small mb-1">Full Name</label>
+                                <p class="fw-bold mb-0">${escapeHtml(student.name)} ${escapeHtml(student.surname)}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small mb-1">Student Number</label>
+                                <p class="mb-0">${escapeHtml(student.studentNo)}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small mb-1">Grade</label>
+                                <p class="mb-0">Grade ${escapeHtml(student.gradeNo)}</p>
+                            </div>
+
+                            <h6 class="text-primary-custom mt-4 mb-3">
+                                <i class="bi bi-telephone me-2"></i>Parent Information
+                            </h6>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small mb-1">Full Name</label>
+                                <p class="fw-bold mb-0">${escapeHtml(parent.name)} ${escapeHtml(parent.surname)}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small mb-1">Email</label>
+                                <p class="mb-0">${escapeHtml(parent.email)}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small mb-1">Phone</label>
+                                <p class="mb-0">${escapeHtml(parent.mobileNo)}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Details -->
+                    <div class="col-lg-6">
+                        <div class="p-4">
+                            <h6 class="text-primary-custom mb-3">
+                                <i class="bi bi-currency-dollar me-2"></i>Payment Details
+                            </h6>
+            `;
+
+            if (payments.length === 0) {
+                html += `
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        No payments found for this booking
+                    </div>
+                `;
+            } else {
+                payments.forEach((payment, index) => {
+                    const paymentDate = new Date(payment.paymentDate).toLocaleDateString('en-ZA', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+
+                    const statusConfig = {
+                        'pending_confirmation': { class: 'bg-warning text-dark', text: 'Pending Confirmation' },
+                        'confirmed': { class: 'bg-success', text: 'Confirmed' },
+                        'failed': { class: 'bg-danger', text: 'Failed' }
+                    };
+
+                    const status = statusConfig[payment.status] || { class: 'bg-secondary', text: payment.status };
+
+                    html += `
+                        <div class="card border-0 bg-light mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge ${status.class}">${status.text}</span>
+                                    <small class="text-muted">#${index + 1}</small>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label text-muted small mb-1">Amount</label>
+                                        <h5 class="text-success mb-0">R ${payment.amount?.toFixed(2)}</h5>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label text-muted small mb-1">Date</label>
+                                        <p class="mb-0">${paymentDate}</p>
+                                    </div>
+                                </div>
+                    `;
+
+                    // Proof of Payment Section
+                    if (payment.proofOfPayment) {
+                        html += `
+                            <div class="mb-3">
+                                <label class="form-label text-muted small mb-2">Proof of Payment</label>
+                                <div class="border rounded p-3 text-center">
+                                    <i class="bi bi-file-earmark-pdf text-danger display-6"></i>
+                                    <p class="small text-muted mt-2 mb-2">${payment.proofOfPayment}</p>
+                                    <div class="d-grid gap-2">
+                                        <a href="/uploads/payments/${payment.proofOfPayment}" target="_blank"
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-eye me-1"></i>View Document
+                                        </a>
+                                        <a href="/uploads/payments/${payment.proofOfPayment}" download
+                                           class="btn btn-outline-secondary btn-sm">
+                                            <i class="bi bi-download me-1"></i>Download
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                No proof of payment uploaded
+                            </div>
+                        `;
+                    }
+
+                    // Action Button
+                    if (payment.status === 'pending_confirmation') {
+                        html += `
+                            <div class="d-grid">
+                                <button class="btn btn-success"
+                                        onclick="confirmAssignment(${booking.bookingID})"
+                                        data-bs-dismiss="modal">
+                                    <i class="bi bi-check-circle me-2"></i>Confirm Assignment
+                                </button>
+                            </div>
+                        `;
+                    }
+
+                    html += `</div></div>`;
+                });
+            }
+
+            html += `</div></div></div>`;
+            container.html(html);
+        }
+
+        function getParentDisplay(student) {
+            if (student.parentStudents && student.parentStudents.length > 0) {
+                return student.parentStudents.map(ps =>
+                    `${ps.parent.name} ${ps.parent.surname}`
+                ).join(', ');
+            }
+            return 'Not linked';
+        }
+
+        function getPaymentStatus(student) {
+            if (student.parentStudents && student.parentStudents.length > 0) {
+                const parent = student.parentStudents[0].parent;
+                if (parent && parent.payments && parent.payments.length > 0) {
+                    const payment = parent.payments.find(p => p.status === 'pending_confirmation');
+                    return payment ?
+                        '<span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending</span>' :
+                        '<span class="badge bg-success"><i class="bi bi-check me-1"></i>Confirmed</span>';
+                }
+            }
+            return '<span class="badge bg-secondary"><i class="bi bi-x me-1"></i>No Payment</span>';
+        }
+
+        function initializeDataTable(selector) {
+            if ($.fn.DataTable.isDataTable(selector)) {
+                $(selector).DataTable().destroy();
+            }
+
+            $(selector).DataTable({
+                pageLength: 10,
+                responsive: true,
+                order: [[3, 'desc']],
+                language: {
+                    search: "Search:",
+                    lengthMenu: "Show _MENU_ entries",
+                    info: "Showing _START_ to _END_ of _TOTAL_ entries"
+                },
+                dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>tip'
+            });
+        }
+
+        function setupEventListeners() {
+            $('#refreshWaitingBtn').on('click', function () {
+                loadWaitingList();
+                loadPendingConfirmations();
+            });
+
+            $('#confirmAssignmentBtn').on('click', function () {
+                const bookingId = $('#confirmBookingId').val();
+                confirmAssignment(bookingId);
+            });
+        }
+
+        function confirmAssignment(bookingId, studentName) {
+            $('#confirmBookingId').val(bookingId);
+            $('#confirmStudentName').text(studentName);
+            $('#confirmAssignmentModal').modal('show');
+        }
+
+        function setupEventListeners() {
+            // Refresh button
+            $('#refreshWaitingBtn').on('click', function () {
+                loadWaitingList();
+                loadPendingConfirmations();
+                showToast('Waiting list refreshed!', 'success');
+            });
+
+            // Confirm assignment button
+            $('#confirmAssignmentBtn').on('click', function () {
+                const bookingId = $('#confirmBookingId').val();
+
+                showLoading();
+                $.ajax({
+                    url: '/Admin/ConfirmAssignment',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ bookingId: parseInt(bookingId) }),
+                    success: function (response) {
+                        if (response.success) {
+                            showToast('Locker assignment confirmed successfully!', 'success');
+                            $('#confirmAssignmentModal').modal('hide');
+                            loadWaitingList();
+                            loadPendingConfirmations();
+                        } else {
+                            showToast(response.message || 'Failed to confirm assignment', 'error');
+                        }
+                    },
+                    error: handleApiError,
+                    complete: hideLoading
+                });
+            });
+        }
+
+        // Helper functions
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return unsafe.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function handleApiError(xhr) {
+            let message = 'An error occurred';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                message = xhr.responseJSON.message;
+            } else if (xhr.status === 0) {
+                message = 'Network error. Please check your connection.';
+            } else if (xhr.status === 401) {
+                message = 'Session expired. Please login again.';
+                setTimeout(() => window.location.href = '/Home/Login', 2000);
+            } else if (xhr.status === 403) {
+                message = 'Access denied.';
+            } else if (xhr.status === 500) {
+                message = 'Server error. Please try again later.';
+            }
+
+            showToast(message, 'error');
+            console.error('API Error:', xhr);
+        }
+
+        function showLoading() {
+            console.log("Loading...");
+        }
+
+        function hideLoading() {
+            console.log("Loading complete");
+        }
+    </script>
+
+    <style>
+        .nav-tabs-custom .nav-link {
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 1rem 1.5rem;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+            .nav-tabs-custom .nav-link.active {
+                background: transparent;
+                border-bottom-color: var(--theme-primary);
+                color: var(--theme-primary);
+            }
+
+            .nav-tabs-custom .nav-link:hover {
+                border-bottom-color: var(--theme-secondary);
+                color: var(--theme-secondary);
+            }
+
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: var(--theme-primary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table td {
+            vertical-align: middle;
+            padding: 1rem 0.75rem;
+        }
+    </style>
+}

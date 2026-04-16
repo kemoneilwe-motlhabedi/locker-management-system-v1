@@ -1,0 +1,625 @@
+﻿@model IEnumerable<AmandlaLockerSystem.Models.Student>
+@{
+    ViewData["Title"] = "Manage Students";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
+    <div>
+        <h1 class="h2 text-primary-custom mb-1">Manage Students</h1>
+        <p class="text-muted mb-0">Student information and locker assignments</p>
+    </div>
+    <div class="btn-toolbar">
+        <div class="input-group me-2" style="width: 300px;">
+            <input type="text" class="form-control" id="searchStudents" placeholder="Search students...">
+            <button class="btn btn-outline-primary" type="button" id="searchBtn">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+        <button class="btn btn-outline-primary" id="refreshStudentsBtn">
+            <i class="bi bi-arrow-clockwise"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Student Statistics -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-primary-custom text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">Total Students</h6>
+                        <h3 class="card-text fw-bold mb-0" id="totalStudentsCount">0</h3>
+                        <small class="text-white-50">All registered students</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-people display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-success text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">With Lockers</h6>
+                        <h3 class="card-text fw-bold mb-0" id="studentsWithLockersCount">0</h3>
+                        <small class="text-white-50">Assigned lockers</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-check-circle display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-warning text-dark border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-dark mb-1">Waiting List</h6>
+                        <h3 class="card-text fw-bold mb-0" id="waitingListCount">0</h3>
+                        <small class="text-dark">Pending requests</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-clock display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-secondary text-white border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="card-title text-white-50 mb-1">No Locker</h6>
+                        <h3 class="card-text fw-bold mb-0" id="studentsWithoutLockersCount">0</h3>
+                        <small class="text-white-50">Unassigned students</small>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-dash-circle display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Students Table -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-transparent border-bottom-0 pb-0">
+        <h5 class="card-title text-primary-custom mb-0">
+            <i class="bi bi-people me-2"></i>Student Directory
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="studentsTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student Details</th>
+                        <th>Grade</th>
+                        <th>Locker Information</th>
+                        <th>Parent Contact</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                            Loading students...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Locker Modal -->
+<div class="modal fade" id="assignLockerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-success text-white border-0">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 me-3">
+                        <i class="bi bi-box-seam text-white"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0">Assign Locker</h5>
+                        <small class="text-white-50">Assign locker to student</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="assignLockerForm">
+                    <input type="hidden" id="assignStudentNo">
+                    <div class="mb-4">
+                        <label class="form-label text-muted small mb-2">Student</label>
+                        <div class="card bg-light border-0">
+                            <div class="card-body py-3">
+                                <h6 class="mb-0 text-primary-custom" id="assignStudentInfo"></h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="availableLockers" class="form-label fw-bold">Available Lockers</label>
+                        <select class="form-select form-select-lg" id="availableLockers" required>
+                            <option value="">Select a locker</option>
+                        </select>
+                        <div class="form-text">Choose from available lockers</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-success" id="confirmAssignBtn">
+                    <i class="bi bi-check-circle me-2"></i>Assign Locker
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Student Modal -->
+<div class="modal fade" id="editStudentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-primary-custom text-white border-0">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 me-3">
+                        <i class="bi bi-pencil text-white"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0">Edit Student</h5>
+                        <small class="text-white-50">Update student information</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editStudentForm">
+                    <input type="hidden" id="editStudentNo">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editStudentName" class="form-label fw-bold">First Name</label>
+                            <input type="text" class="form-control" id="editStudentName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editStudentSurname" class="form-label fw-bold">Last Name</label>
+                            <input type="text" class="form-control" id="editStudentSurname" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editStudentGrade" class="form-label fw-bold">Grade</label>
+                        <input type="text" class="form-control" id="editStudentGrade" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editAvailableLockers" class="form-label fw-bold">Locker Assignment</label>
+                        <select class="form-select" id="editAvailableLockers">
+                            <option value="">No Locker</option>
+                        </select>
+                        <div class="form-text">Change or remove locker assignment</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-primary-custom" id="confirmEditBtn">
+                    <i class="bi bi-save me-2"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            loadStudents();
+            setupStudentEventListeners();
+        });
+
+        function loadStudents() {
+            showLoading();
+            $.ajax({
+                url: '/Admin/GetStudents',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        updateStudentsTable(response.students);
+                        updateStudentStats(response.students);
+                    } else {
+                        showToast('Failed to load students', 'error');
+                    }
+                },
+                error: handleApiError,
+                complete: hideLoading
+            });
+        }
+
+        function updateStudentsTable(students) {
+            const tbody = $('#studentsTable tbody');
+
+            if (!students || students.length === 0) {
+                tbody.html(`
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <div class="py-4">
+                                <i class="bi bi-people display-4 text-muted"></i>
+                                <p class="mt-3 mb-0">No students found</p>
+                            </div>
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            let html = '';
+            students.forEach(student => {
+                const parent = student.parentStudents && student.parentStudents.length > 0
+                    ? student.parentStudents[0].parent
+                    : null;
+                const parentName = parent ? `${parent.name} ${parent.surname}` : 'Not linked';
+                const parentEmail = parent?.email || 'No email';
+
+                const lockerInfo = student.locker
+                    ? `<div>
+                         <h6 class="mb-1">Locker ${student.locker.lockerID}</h6>
+                         <small class="text-muted">${student.locker.location}</small>
+                       </div>`
+                    : '<span class="text-muted">No locker assigned</span>';
+
+                const status = student.locker ? 'Assigned' : 'Unassigned';
+
+                html += `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="bi bi-person-circle text-primary-custom fs-4"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">${escapeHtml(student.name)} ${escapeHtml(student.surname)}</h6>
+                                    <small class="text-muted">${escapeHtml(student.studentNo)}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-custom fs-6">${escapeHtml(student.gradeNo)}</span>
+                        </td>
+                        <td>${lockerInfo}</td>
+                        <td>
+                            <small class="text-muted">${escapeHtml(parentName)}</small>
+                            <br>
+                            <small class="text-muted">${escapeHtml(parentEmail)}</small>
+                        </td>
+                        <td>
+                            ${getStatusBadge(status, student.locker ? 'success' : 'secondary')}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary" onclick="editStudent('${escapeHtml(student.studentNo)}', '${escapeHtml(student.name)}', '${escapeHtml(student.surname)}', '${escapeHtml(student.gradeNo)}', ${student.lockerID || 'null'})" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                ${!student.locker ? `
+                                    <button class="btn btn-outline-success" onclick="assignLocker('${escapeHtml(student.studentNo)}', '${escapeHtml(student.name)} ${escapeHtml(student.surname)}')" title="Assign Locker">
+                                        <i class="bi bi-box-seam"></i>
+                                    </button>
+                                ` : `
+                                    <button class="btn btn-outline-warning" onclick="removeLocker('${escapeHtml(student.studentNo)}', '${escapeHtml(student.name)} ${escapeHtml(student.surname)}')" title="Remove Locker">
+                                        <i class="bi bi-dash-circle"></i>
+                                    </button>
+                                `}
+                                <button class="btn btn-outline-danger" onclick="deleteStudent('${escapeHtml(student.studentNo)}', '${escapeHtml(student.name)} ${escapeHtml(student.surname)}')" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.html(html);
+            initializeDataTable('#studentsTable');
+        }
+
+        function updateStudentStats(students) {
+            const total = students.length;
+            const withLockers = students.filter(s => s.locker).length;
+            const withoutLockers = total - withLockers;
+
+            $.ajax({
+                url: '/Admin/GetWaitingList',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        $('#waitingListCount').text(response.waiting_list.length);
+                    }
+                }
+            });
+
+            $('#totalStudentsCount').text(total);
+            $('#studentsWithLockersCount').text(withLockers);
+            $('#studentsWithoutLockersCount').text(withoutLockers);
+        }
+
+        function setupStudentEventListeners() {
+            // Search functionality
+            $('#searchBtn').on('click', function() {
+                const searchTerm = $('#searchStudents').val();
+                filterStudents(searchTerm);
+            });
+
+            $('#searchStudents').on('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    filterStudents($(this).val());
+                }
+            });
+
+            // Refresh button
+            $('#refreshStudentsBtn').on('click', loadStudents);
+
+            // Confirm assignment
+            $('#confirmAssignBtn').on('click', function() {
+                const studentNo = $('#assignStudentNo').val();
+                const lockerId = $('#availableLockers').val();
+
+                if (!lockerId) {
+                    showToast('Please select a locker.', 'warning');
+                    return;
+                }
+
+                showLoading();
+                $.ajax({
+                    url: '/Admin/AssignLockerToStudent',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ studentNo, lockerId: parseInt(lockerId) }),
+                    success: function(response) {
+                        if (response.success) {
+                            showToast('Locker assigned successfully!', 'success');
+                            $('#assignLockerModal').modal('hide');
+                            loadStudents();
+                        } else {
+                            showToast(response.message || 'Failed to assign locker', 'error');
+                        }
+                    },
+                    error: handleApiError,
+                    complete: hideLoading
+                });
+            });
+
+            // Confirm edit
+            $('#confirmEditBtn').on('click', function() {
+                const studentNo = $('#editStudentNo').val();
+                const name = $('#editStudentName').val();
+                const surname = $('#editStudentSurname').val();
+                const gradeNo = $('#editStudentGrade').val();
+                const lockerId = $('#editAvailableLockers').val() ? parseInt($('#editAvailableLockers').val()) : null;
+
+                if (!name || !surname || !gradeNo) {
+                    showToast('Please fill in all required fields.', 'warning');
+                    return;
+                }
+
+                showLoading();
+                $.ajax({
+                    url: '/Admin/UpdateStudent',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ studentNo, name, surname, gradeNo, lockerId }),
+                    success: function(response) {
+                        if (response.success) {
+                            showToast('Student updated successfully!', 'success');
+                            $('#editStudentModal').modal('hide');
+                            loadStudents();
+                        } else {
+                            showToast(response.message || 'Failed to update student', 'error');
+                        }
+                    },
+                    error: handleApiError,
+                    complete: hideLoading
+                });
+            });
+        }
+
+        function filterStudents(searchTerm) {
+            const table = $('#studentsTable').DataTable();
+            table.search(searchTerm).draw();
+        }
+
+        function assignLocker(studentNo, studentName) {
+            $('#assignStudentNo').val(studentNo);
+            $('#assignStudentInfo').text(`${studentName} (${studentNo})`);
+
+            // Load available lockers
+            $.ajax({
+                url: '/Admin/GetLockers',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const availableLockers = response.lockers.filter(l =>
+                            l.status === 'Available' || l.status === 'Reserved'
+                        );
+
+                        const select = $('#availableLockers');
+                        select.empty().append('<option value="">Select a locker</option>');
+
+                        if (availableLockers.length === 0) {
+                            select.append('<option value="" disabled>No available lockers</option>');
+                        } else {
+                            availableLockers.forEach(locker => {
+                                select.append(`<option value="${locker.lockerID}">
+                                    Locker ${locker.lockerID} - ${locker.location} (${locker.size}) - ${locker.status}
+                                </option>`);
+                            });
+                        }
+                    }
+                },
+                error: handleApiError
+            });
+
+            $('#assignLockerModal').modal('show');
+        }
+
+        function removeLocker(studentNo, studentName) {
+            if (!confirm(`Are you sure you want to remove the locker from ${studentName}?`)) {
+                return;
+            }
+
+            $.ajax({
+                url: '/Admin/RemoveLockerAssignment',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ studentNo }),
+                success: function(response) {
+                    if (response.success) {
+                        showToast('Locker removed successfully!', 'success');
+                        loadStudents();
+                    } else {
+                        showToast(response.message, 'error');
+                    }
+                },
+                error: handleApiError
+            });
+        }
+
+        function editStudent(studentNo, name, surname, gradeNo, lockerId) {
+            $('#editStudentNo').val(studentNo);
+            $('#editStudentName').val(name);
+            $('#editStudentSurname').val(surname);
+            $('#editStudentGrade').val(gradeNo);
+
+            // Load available lockers for the dropdown
+            $.ajax({
+                url: '/Admin/GetLockers',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const allLockers = response.lockers;
+                        const select = $('#editAvailableLockers');
+                        select.empty().append('<option value="">No Locker</option>');
+
+                        allLockers.forEach(locker => {
+                            // Only show available lockers or the one currently assigned to the student
+                            if (locker.status === 'Available' || locker.lockerID === lockerId) {
+                                select.append(`<option value="${locker.lockerID}" ${locker.lockerID === lockerId ? 'selected' : ''}>
+                                    Locker ${locker.lockerID} - ${locker.location} (${locker.size}) - ${locker.status}
+                                </option>`);
+                            }
+                        });
+                    }
+                },
+                error: handleApiError
+            });
+
+            $('#editStudentModal').modal('show');
+        }
+
+        function deleteStudent(studentNo, studentName) {
+            if (!confirm(`Are you sure you want to delete ${studentName}? This action cannot be undone.`)) {
+                return;
+            }
+
+            showLoading();
+            $.ajax({
+                url: '/Admin/DeleteStudent',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ studentNo }),
+                success: function(response) {
+                    if (response.success) {
+                        showToast('Student deleted successfully!', 'success');
+                        loadStudents();
+                    } else {
+                        showToast(response.message || 'Failed to delete student', 'error');
+                    }
+                },
+                error: handleApiError,
+                complete: hideLoading
+            });
+        }
+
+        function initializeDataTable(selector) {
+            if ($.fn.DataTable.isDataTable(selector)) {
+                $(selector).DataTable().destroy();
+            }
+
+            $(selector).DataTable({
+                pageLength: 10,
+                responsive: true,
+                order: [[0, 'asc']],
+                language: {
+                    search: "Search students:",
+                    lengthMenu: "Show _MENU_ students",
+                    info: "Showing _START_ to _END_ of _TOTAL_ students"
+                }
+            });
+        }
+
+        // Helper functions
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return unsafe.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function getStatusBadge(status, type = 'secondary') {
+            const statusMap = {
+                'assigned': 'success',
+                'unassigned': 'secondary',
+                'has locker': 'success',
+                'no locker': 'secondary'
+            };
+
+            const badgeClass = statusMap[status?.toLowerCase()] || type;
+            const statusText = status ? status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' ') : 'Unknown';
+
+            return `<span class="badge bg-${badgeClass}">${statusText}</span>`;
+        }
+
+        function showLoading() {
+            console.log("Loading...");
+        }
+
+        function hideLoading() {
+            console.log("Loading complete");
+        }
+
+        function handleApiError(xhr) {
+            let message = 'An error occurred';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                message = xhr.responseJSON.message;
+            } else if (xhr.status === 0) {
+                message = 'Network error. Please check your connection.';
+            } else if (xhr.status === 401) {
+                message = 'Session expired. Please login again.';
+                setTimeout(() => window.location.href = '/Home/Login', 2000);
+            } else if (xhr.status === 403) {
+                message = 'Access denied.';
+            } else if (xhr.status === 500) {
+                message = 'Server error. Please try again later.';
+            }
+
+            showToast(message, 'error');
+            console.error('API Error:', xhr);
+        }
+    </script>
+}

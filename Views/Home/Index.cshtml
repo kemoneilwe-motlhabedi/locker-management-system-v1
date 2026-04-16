@@ -1,0 +1,72 @@
+﻿@{
+    ViewData["Title"] = "Amandla High School - Locker System";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid p-0">
+    <div class="row g-0 align-items-center" style="min-height: 90vh;">
+        <!-- Left Section: Hero Content -->
+        <div class="col-lg-6 p-5" style="background-color: #ffffff;">
+            <div class="p-5">
+                <h1 class="display-4 fw-bolder mb-4" style="color: var(--theme-primary);">
+                    Secure Your Spot. Simplify Your School Year.
+                </h1>
+                <p class="lead my-4 text-muted">
+                    Welcome to the **Amandla High School Locker Portal**. Our new system makes it easy for parents to manage locker applications, track assignments, and submit payments securely online.
+                </p>
+
+                <div class="row g-3 mt-5">
+                    <div class="col-md-6">
+                        <a href="@Url.Action("Login", "Home")" class="btn btn-primary btn-lg w-100 py-3 shadow-sm">
+                            <i class="bi bi-person-fill me-2"></i> Login
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="@Url.Action("Register", "Home")" class="btn btn-outline-primary btn-lg w-100 py-3 shadow-sm">
+                            <i class="bi bi-person-plus me-2"></i>New Parent Registration
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-4 border-top">
+                    <h5 class="fw-bold mb-3" style="color: var(--theme-primary);">Why Use the Portal?</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill me-2 fs-5" style="color: var(--theme-secondary);"></i>
+                                <span>**Easy Online Application**</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill me-2 fs-5" style="color: var(--theme-secondary);"></i>
+                                <span>**Real-time Status Tracking**</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill me-2 fs-5" style="color: var(--theme-secondary);"></i>
+                                <span>**Secure Payment Submission**</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill me-2 fs-5" style="color: var(--theme-secondary);"></i>
+                                <span>**Automated Notifications**</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Section: Visual/Branding -->
+        <div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center" style="background-color: var(--theme-primary); min-height: 90vh;">
+            <div class="text-center p-5">
+                <i class="bi bi-box-seam display-1" style="color: var(--theme-secondary);"></i>
+                <h2 class="text-white mt-3 fw-light">Amandla Locker System</h2>
+                <p class="text-white-50">Efficient, secure, and parent-friendly.</p>
+            </div>
+        </div>
+    </div>
+</div>
